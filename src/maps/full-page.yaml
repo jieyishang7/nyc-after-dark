@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://docs.maplibre-yaml.org/schema/latest/map.schema.json
 #
-# NYC / After Dark — full-page explorer (src/pages/full_page_map.mdx).
+# NYC / After Dark — full-page explorer (src/pages/index.mdx).
 # Layers, bottom to top: census tract views (show one at a time), heatmap,
 # dot map, subway lines, subway entrances, venues (OSM bars + licensed premises).
 # Data files are made by the scripts in scripts/ (see their header comments);

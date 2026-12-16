@@ -1,12 +1,13 @@
 import PageLayout from "@layouts/PageLayout.astro";
 import MapEnhancements from "@components/MapEnhancements.astro";
+import StoryMode from "@components/StoryMode.astro";
 import { FullPageMap, loadMapConfig } from "@maplibre-yaml/astro";
 
 {/* The map is src/maps/full-page.yaml. It is checked when the site builds. */}
 export const map = await loadMapConfig("./src/maps/full-page.yaml");
 
 <PageLayout
-  title="NYC / After Dark — Explorer"
+  title="NYC After Dark"
   description="Licensed premises, night crime reports and subway access in New York City."
   bleed
 >
@@ -35,11 +36,77 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
     {/* Right: one sidebar (title, layers, top 10, data and methods). The
         layer panel is moved into [data-layers-slot] by MapEnhancements. */}
     <div slot="top-right" class="map-sidebar hidden sm:block rounded-xl border border-[#222] bg-[#0c0c0e]/95 px-4 py-4 text-xs text-stone-400 shadow-2xl w-80 space-y-4 overflow-y-auto" style="max-height: calc(100vh - var(--header-h) - 24px);">
-      <div>
-        <p class="text-lg font-bold tracking-[0.08em] leading-tight text-white">NYC AFTER DARK</p>
-        <p class="mt-1 text-[11px] font-semibold tracking-[0.1em] text-stone-500">GSAPP, JAY JIEYI SHANG</p>
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="text-lg font-bold tracking-[0.08em] leading-tight text-white">NYC AFTER DARK</p>
+          <p class="mt-1 text-[11px] font-semibold tracking-[0.1em] text-stone-500">GSAPP, JAY JIEYI SHANG</p>
+        </div>
+        <button type="button" data-intro-open class="shrink-0 rounded-full border border-[#2a2a30] px-2.5 py-0.5 text-[11px] text-stone-300 hover:border-stone-500">About</button>
       </div>
-      <p class="text-stone-300 leading-relaxed">Bars, subway access and night crime reports across New York City. Hover or click anything on the map; switch layers below.</p>
+      {/* Story / Explore tabs (handled in src/components/StoryMode.astro). */}
+      <div class="sidebar-tabs" role="tablist">
+        <button type="button" role="tab" data-tab-btn="story" class="is-active">Story</button>
+        <button type="button" role="tab" data-tab-btn="explore">Explore</button>
+      </div>
+
+      {/* ---------------------------------------------------------- STORY
+          One <section data-step> per step. On each step the map switches to
+          the layers in data-layers (exact layer-panel labels, separated by |;
+          every other layer is switched off) and moves to data-bounds
+          (west,south,east,north). Numbers come from data/raw/tract_summary.json
+          and data/raw/bar_premises_summary.json (scripts/). Text is a first
+          draft: rewrite it in your own words. */}
+      <div data-tab="story" class="space-y-3">
+        <section data-step data-layers="Bars & licensed venues" data-bounds="-74.26,40.49,-73.70,40.92">
+          <p class="story-kicker">01 · Where is alcohol sold?</p>
+          <p>Every dot is a bar or a licensed venue: 3,768 points from OpenStreetMap and New York State liquor licenses, with duplicates removed. Red: bar or licensed venue; orange: pub; yellow: nightclub or karaoke.</p>
+          <p>Hover or click a dot for its name, address and nearest subway station.</p>
+        </section>
+        <section data-step data-layers="Bars & licensed venues|Lines (night reports nearby)|5-minute walk zone|Stations" data-bounds="-74.05,40.62,-73.82,40.80">
+          <p class="story-kicker">02 · Getting there and getting home</p>
+          <p>Yellow dots are stations, each with a 1/4-mile circle (about a 5-minute walk).</p>
+          <ul class="story-numbers">
+            <li><b>73%</b> of venues are within 1/4 mile of a subway entrance; 89% within 1/2 mile.</li>
+            <li>In the densest bar areas the median walk to an entrance is <b>577 ft</b>; elsewhere <b>928 ft</b>.</li>
+          </ul>
+          <p>Lines are coloured by night reports on the street or in the subway within ~330 ft, per mile: dark blue = few, white = many. Half of all stretches have fewer than 26; the highest, around Times Square, reach 747.</p>
+        </section>
+        <section data-step data-layers="Heatmap|Every report" data-bounds="-74.26,40.49,-73.70,40.92">
+          <p class="story-kicker">03 · What gets reported there at night?</p>
+          <p><b>37,769</b> NYPD reports between 10 p.m. and 5 a.m., January 1 – September 30, 2026: 19,590 assault, 15,147 theft, 3,032 robbery.</p>
+          <p>Each dot is one report (yellow: assault; teal: theft; purple: robbery); the glow shows where they concentrate. NYPD places reports at the middle of the block, so the dots form a grid.</p>
+        </section>
+        <section data-step data-layers="All reports per sq mi|Bars & licensed venues" data-bounds="-74.05,40.62,-73.82,40.80">
+          <p class="story-kicker">04 · Where bars meet night reports</p>
+          <p>Census tracts coloured by night reports per square mile, with bars on top.</p>
+          <ul class="story-numbers">
+            <li>Across tracts, bar density and report density are only weakly related (Spearman <b>0.27</b>).</li>
+            <li><b>5%</b> of night reports (1,884) were recorded inside a bar or nightclub.</li>
+          </ul>
+        </section>
+        <section data-step data-layers="Bars & licensed venues|Heatmap" data-bounds="-73.9948,40.7055,-73.9736,40.7241">
+          <p class="story-kicker">04a · Lower East Side</p>
+          <p><b>27%</b> of night reports here were recorded inside a bar or nightclub (130 reports), against 5% citywide.</p>
+        </section>
+        <section data-step data-layers="Bars & licensed venues|Heatmap" data-bounds="-74.0038,40.7344,-73.9698,40.7733">
+          <p class="story-kicker">04b · Midtown</p>
+          <p>Midtown–Times Square has far more night reports overall, but only <b>9%</b> were recorded inside a bar or nightclub.</p>
+        </section>
+        <section data-step data-layers="Bars & licensed venues" data-bounds="-74.26,40.49,-73.70,40.92">
+          <p class="story-kicker">So, where should we go tonight?</p>
+          <p>These are reports, not risk: they are not adjusted for how many people are out. Licenses are only a proxy for bars, and distances are straight-line.</p>
+          <p>Switch to <b>Explore</b> to pick a neighbourhood and turn on any layer.</p>
+        </section>
+        <div class="story-nav">
+          <button type="button" data-step-prev>← Prev</button>
+          <span data-step-count class="text-stone-500"></span>
+          <button type="button" data-step-next class="is-primary">Next →</button>
+        </div>
+      </div>
+
+      {/* ---------------------------------------------------------- EXPLORE */}
+      <div data-tab="explore" hidden class="space-y-4">
+      <p class="text-stone-300 leading-relaxed">Hover or click anything on the map; switch layers below.</p>
       <p class="leading-relaxed">Record time: January 1 – September 30, 2026. Night time from 10 p.m.–5 a.m. Reports show where incidents were recorded, not how risky a place is or whether bars cause them.</p>
       {/* Neighbourhood zoom buttons (handled in MapEnhancements). Bounds are
           the extent of the 2020 census tracts in each neighbourhood (NTA) in
@@ -181,7 +248,24 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
         </ul>
       </details>
       </div>
+      </div>
     </div>
   </FullPageMap>
+
+  {/* Intro card shown when the page opens (closed by its buttons; the About
+      button in the sidebar opens it again). Handled in StoryMode.astro.
+      Text is a first draft: rewrite it in your own words. */}
+  <div data-intro class="intro-card">
+    <p class="intro-title">NYC After Dark</p>
+    <p class="intro-sub">Where should we go tonight?</p>
+    <p>Choosing a night out is not only about the bar. It is also about how you get there, how you get home, and what happens around it after dark.</p>
+    <p>This atlas maps 3,768 bars and licensed venues, the subway network, and 37,769 night crime reports made to the NYPD between 10 p.m. and 5 a.m., January 1 – September 30, 2026, across the five boroughs.</p>
+    <p class="intro-strong">The reports show where incidents were recorded, not how risky a place is, and not that bars cause them.</p>
+    <div class="intro-actions">
+      <button type="button" data-intro-start class="intro-btn">Start the story →</button>
+      <button type="button" data-intro-explore class="intro-link">Explore the map</button>
+    </div>
+  </div>
 <MapEnhancements />
+<StoryMode />
 </PageLayout>

@@ -1,0 +1,102 @@
+---
+// Intro card + Story / Explore tabs for the full-page map (src/pages/index.mdx).
+//  - Intro card ([data-intro]): shown on load; "Start the story" opens the
+//    Story tab at step 1, "Explore the map" opens the Explore tab. The sidebar
+//    and legend stay hidden while the card is open (body.intro-open).
+//  - Story steps (<section data-step>): each step switches the layers listed
+//    in data-layers on (every other layer off) by clicking the layer panel's
+//    checkboxes, so the panel stays in sync, and fits the map to data-bounds.
+---
+
+<script>
+  const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel);
+  const $$ = <T extends Element = HTMLElement>(sel: string) => [...document.querySelectorAll<T>(sel)];
+
+  let step = 0;
+  document.body.classList.add("intro-open");
+
+  function getMap(): any {
+    return ($("ml-map") as any)?.getMap?.();
+  }
+
+  // Layer on/off through the layer panel (rows: <label><input type=checkbox><span>Label</span></label>).
+  function setLayers(on: string[]) {
+    for (const row of $$(".ml-map-params-row")) {
+      const input = row.querySelector<HTMLInputElement>("input[type=checkbox]");
+      const label = row.textContent?.trim() || "";
+      if (!input) continue;
+      const want = on.includes(label);
+      if (input.checked !== want) input.click();
+    }
+  }
+
+  function fit(bounds: string | undefined) {
+    const map = getMap();
+    if (!map || !bounds) return;
+    const { width, height } = map.getContainer().getBoundingClientRect();
+    if (width < 50 || height < 50) return;
+    const [w, s, e, n] = bounds.split(",").map(Number);
+    const sidebar = $(".map-sidebar");
+    const pad = Math.min(40, width * 0.05, height * 0.05);
+    const right = sidebar && sidebar.offsetWidth ? Math.min(sidebar.offsetWidth + 40, width * 0.5) : pad;
+    // Legend sits bottom-left; leave it some room.
+    map.fitBounds([[w, s], [e, n]], { padding: { top: pad, bottom: pad, left: pad, right }, duration: 1400 });
+  }
+
+  function showStep(i: number) {
+    const steps = $$("[data-step]");
+    if (!steps.length) return;
+    step = Math.max(0, Math.min(i, steps.length - 1));
+    steps.forEach((s, k) => (s.hidden = k !== step));
+    const cur = steps[step];
+    setLayers((cur.dataset.layers || "").split("|").map((x) => x.trim()).filter(Boolean));
+    fit(cur.dataset.bounds);
+    const count = $("[data-step-count]");
+    if (count) count.textContent = `${step + 1} / ${steps.length}`;
+    const prev = $<HTMLButtonElement>("[data-step-prev]");
+    const next = $<HTMLButtonElement>("[data-step-next]");
+    if (prev) prev.disabled = step === 0;
+    if (next) next.textContent = step === steps.length - 1 ? "Explore →" : "Next →";
+  }
+
+  function showTab(name: "story" | "explore") {
+    $$("[data-tab]").forEach((t) => (t.hidden = t.dataset.tab !== name));
+    $$("[data-tab-btn]").forEach((b) => b.classList.toggle("is-active", b.dataset.tabBtn === name));
+    if (name === "story") showStep(step);
+  }
+
+  function closeIntro(then: "story" | "explore") {
+    $("[data-intro]")?.setAttribute("hidden", "");
+    document.body.classList.remove("intro-open");
+    if (then === "story") step = 0;
+    // Wait until the map and its layer panel exist before switching layers.
+    const go = () => (getMap() && $$(".ml-map-params-row").length ? showTab(then) : setTimeout(go, 200));
+    go();
+  }
+
+  document.addEventListener("click", (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>(
+      "[data-intro-start],[data-intro-explore],[data-intro-open],[data-tab-btn],[data-step-prev],[data-step-next]",
+    );
+    if (!t) return;
+    if (t.matches("[data-intro-start]")) closeIntro("story");
+    else if (t.matches("[data-intro-explore]")) closeIntro("explore");
+    else if (t.matches("[data-intro-open]")) {
+      $("[data-intro]")?.removeAttribute("hidden");
+      document.body.classList.add("intro-open");
+    } else if (t.matches("[data-tab-btn]")) showTab(t.dataset.tabBtn as "story" | "explore");
+    else if (t.matches("[data-step-prev]")) showStep(step - 1);
+    else if (t.matches("[data-step-next]")) {
+      const last = step === $$("[data-step]").length - 1;
+      last ? showTab("explore") : showStep(step + 1);
+    }
+  });
+
+  // Arrow keys move through the story while the Story tab is open.
+  document.addEventListener("keydown", (e) => {
+    if (document.body.classList.contains("intro-open")) return;
+    if ($('[data-tab="story"]')?.hidden) return;
+    if (e.key === "ArrowRight") showStep(step + 1);
+    if (e.key === "ArrowLeft") showStep(step - 1);
+  });
+</script>

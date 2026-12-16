@@ -311,7 +311,7 @@ html ml-scrollytelling .scrolly-chapter[data-chapter-id="intro"] {
   padding-top: 70px;
 }
 
-/* Borough zoom buttons in the explorer sidebar (src/pages/full_page_map.mdx). */
+/* Borough zoom buttons in the explorer sidebar (src/pages/index.mdx). */
 html .borough-btn {
   border: 1px solid #2a2a30;
   border-radius: 999px;
@@ -325,3 +325,78 @@ html .borough-btn {
 }
 html .borough-btn:hover { background: #24242a; border-color: #44444c; }
 html .borough-btn.is-active { background: #ffffff; color: #0c0c0e; border-color: #ffffff; }
+
+/* ---------------------------------------------------------------------------
+   Intro card, Story / Explore tabs (src/pages/index.mdx, StoryMode.astro) */
+html body.intro-open .map-sidebar,
+html body.intro-open .ml-map-legend { visibility: hidden; }
+
+html .intro-card {
+  position: fixed;
+  z-index: 50;
+  top: calc(var(--header-h) + 48px);
+  left: 48px;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - var(--header-h) - 96px);
+  overflow-y: auto;
+  background: rgba(12, 12, 14, 0.96);
+  border: 1px solid #222;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  padding: 32px 32px 28px;
+  color: #d6d3d1;
+  font-size: 15px;
+  line-height: 1.6;
+}
+html .intro-card[hidden] { display: none; }
+html .intro-card p + p { margin-top: 14px; }
+html .intro-card .intro-title {
+  font-size: 30px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  color: #fff; line-height: 1.1;
+}
+html .intro-card .intro-sub {
+  margin-top: 6px; font-size: 13px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: #ff3b3b;
+}
+html .intro-card .intro-sub + p { margin-top: 22px; }
+html .intro-card .intro-strong { color: #fff; font-weight: 700; }
+html .intro-card .intro-actions { margin-top: 26px; display: flex; flex-direction: column; gap: 10px; }
+html .intro-card .intro-btn {
+  width: 100%; border-radius: 10px; background: #ff3b3b; color: #fff;
+  font-weight: 700; font-size: 17px; padding: 14px 16px; cursor: pointer;
+  transition: background 0.15s;
+}
+html .intro-card .intro-btn:hover { background: #e62e2e; }
+html .intro-card .intro-link {
+  width: 100%; border-radius: 10px; border: 1px solid #333; color: #d6d3d1;
+  font-size: 14px; padding: 10px 16px; cursor: pointer; background: transparent;
+}
+html .intro-card .intro-link:hover { border-color: #555; color: #fff; }
+
+html .sidebar-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: #16161a; }
+html .sidebar-tabs button {
+  flex: 1; border-radius: 8px; padding: 6px 0; font-size: 12px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase; color: #a8a29e; cursor: pointer;
+}
+html .sidebar-tabs button.is-active { background: #2a2a30; color: #fff; }
+html [data-tab][hidden], html [data-step][hidden] { display: none; }
+
+html [data-step] { font-size: 13px; line-height: 1.6; color: #d6d3d1; }
+html [data-step] p + p, html [data-step] p + ul, html [data-step] ul + p { margin-top: 10px; }
+html [data-step] b { color: #fff; }
+html .story-kicker {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #ff3b3b;
+}
+html .story-numbers { list-style: none; padding: 0; }
+html .story-numbers li { border-left: 2px solid #ff3b3b; padding-left: 10px; }
+html .story-numbers li + li { margin-top: 6px; }
+html .story-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  border-top: 1px solid #222; padding-top: 12px; margin-top: 6px;
+}
+html .story-nav button {
+  border-radius: 8px; border: 1px solid #2a2a30; padding: 6px 12px; font-size: 12px;
+  color: #d6d3d1; cursor: pointer;
+}
+html .story-nav button:disabled { opacity: 0.35; cursor: default; }
+html .story-nav button.is-primary { background: #ff3b3b; border-color: #ff3b3b; color: #fff; font-weight: 700; }
