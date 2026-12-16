@@ -1,0 +1,305 @@
+# yaml-language-server: $schema=https://docs.maplibre-yaml.org/schema/latest/map.schema.json
+#
+# NYC / After Dark — full-page explorer (src/pages/full_page_map.mdx).
+# Layers, bottom to top: census tract views (show one at a time), heatmap,
+# dot map, subway lines, subway entrances, venues (OSM bars + licensed premises).
+# Data files are made by the scripts in scripts/ (see their header comments);
+# tract values come from scripts/tract_hotspots.py.
+type: map
+id: full-page
+config:
+  mapStyle: "/nyc-after-dark/style-dark.json" # course template basemap (MapLibre + OSM Liberty via MapTiler), recoloured black by scripts/make_dark_style.py
+  center: [-73.94, 40.72]
+  zoom: 11
+
+legend:
+  position: bottom-left
+
+# Zoom buttons bottom-right (the right side's top is the sidebar).
+controls:
+  navigation: { enabled: true, position: bottom-right }
+
+layers:
+  # ------------------------------------------------------------ census tracts
+  # 2020 census tracts, coloured by density (count per square mile) because
+  # tracts differ in size.
+  - id: tract-crime-density
+    type: fill
+    label: "All reports per sq mi"
+    visible: false
+    legend: false
+    source:
+      type: geojson
+      url: "/data/nyc_tracts.geojson"
+    paint:
+      # Same cool palette as the crime heatmap; breaks at the 25th/50th/75th/90th/99th percentiles (per sq mi).
+      fill-color: ["step", ["get", "crime_per_mi2"], "#1a1530", 56, "#3b2f6b", 134, "#6a4bb0", 304, "#3fa7c9", 561, "#7fe0b0", 1214, "#f6f39a"]
+      fill-opacity: 0.8
+      fill-outline-color: "#0a0f1c"
+    interactive:
+      hover:
+        cursor: pointer
+        popup:
+          - strong:
+              - property: nta
+      click:
+        popup:
+          - h3:
+              - property: nta
+          # Same layout as the bar popup: name, place line, label, value.
+          - em:
+              - str: "crime"
+          - p:
+              - str: "Tract "
+              - property: tract
+              - str: " · "
+              - property: borough
+          - strong:
+              - str: "Night crime reports"
+          - p:
+              - property: crime_per_mi2
+              - str: " per sq mi"
+  - id: tract-street-density
+    type: fill
+    label: "Street & subway reports per sq mi"
+    visible: false
+    legend: false
+    source:
+      type: geojson
+      url: "/data/nyc_tracts.geojson"
+    paint:
+      # Same cool palette as the crime heatmap; breaks at the 25th/50th/75th/90th/99th percentiles (per sq mi).
+      fill-color: ["step", ["get", "street_subway_per_mi2"], "#1a1530", 16, "#3b2f6b", 47, "#6a4bb0", 109, "#3fa7c9", 214, "#7fe0b0", 577, "#f6f39a"]
+      fill-opacity: 0.8
+      fill-outline-color: "#0a0f1c"
+    interactive:
+      hover:
+        cursor: pointer
+        popup:
+          - strong:
+              - property: nta
+      click:
+        popup:
+          - h3:
+              - property: nta
+          # Same layout as the bar popup: name, place line, label, value.
+          - em:
+              - str: "crime"
+          - p:
+              - str: "Tract "
+              - property: tract
+              - str: " · "
+              - property: borough
+          - strong:
+              - str: "Night reports on streets & subway"
+          - p:
+              - property: street_subway_per_mi2
+              - str: " per sq mi"
+
+  # ------------------------------------------------------------ heatmap
+  # Kernel-density style heatmap of individual night crime reports (MapLibre's
+  # built-in heatmap layer, same idea as deck.gl's HeatmapLayer). It shows
+  # relative density only, not a rate or a significance test.
+  - id: crime-heatmap
+    type: heatmap
+    label: "Heatmap"
+    visible: false
+    legend: false
+    source:
+      type: geojson
+      url: "/data/nypd_night_points.geojson"
+    paint:
+      heatmap-weight: 1
+      # Tuned for ~37,800 points: low intensity so dense areas do not saturate.
+      heatmap-intensity: ["interpolate", ["linear"], ["zoom"], 9, 0.04, 12, 0.12, 15, 0.5]
+      heatmap-radius: ["interpolate", ["linear"], ["zoom"], 9, 4, 12, 10, 15, 24]
+      heatmap-opacity: 0.8
+      heatmap-color:
+        ["interpolate", ["linear"], ["heatmap-density"],
+          0, "rgba(0,0,0,0)",
+          0.15, "#2d1e5c",
+          0.35, "#5b3fa8",
+          0.55, "#3fa7c9",
+          0.75, "#7fe0b0",
+          1, "#f6f39a"]
+
+  # ------------------------------------------------------------ dot map
+  # One dot per night report, coloured by crime group (assault / theft /
+  # robbery), in the style of a dot-density map.
+  - id: crime-dots
+    type: circle
+    label: "Every report"
+    visible: false
+    source:
+      type: geojson
+      url: "/data/nypd_night_points.geojson"
+    classify:
+      field: g
+      categories:
+        assault: "#d9b330"
+        theft: "#3fc1c9"
+        robbery: "#b18cff"
+      other: "#888888"
+    paint:
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 0.8, 13, 1.6, 16, 3.5]
+      circle-opacity: 0.8
+
+  # ------------------------------------------------------------ subway lines
+  # Subway lines cut into ~250 m (~0.16 mi) pieces, coloured by night reports
+  # on streets or in the subway within 100 m (~330 ft), per mile of line
+  # (scripts/subway_segments.py). Stops follow the distribution: 25th pct 6,
+  # median 26, 75th 58, 90th 122, 99th 367, max 747.
+  - id: subway-lines
+    type: line
+    label: "Lines (night reports nearby)"
+    legend: false
+    source:
+      type: geojson
+      url: "/data/subway_segments.geojson"
+    paint:
+      line-color:
+        ["interpolate", ["linear"], ["get", "reports_per_mile"],
+          # Cool blue -> white ramp so the lines never compete with the warm
+          # (red/orange/pink) venue points.
+          0, "#1e3a5f", 6, "#1d4ed8", 26, "#3b82f6", 58, "#60a5fa",
+          122, "#93c5fd", 367, "#dbeafe", 747, "#ffffff"]
+      line-width: ["interpolate", ["linear"], ["zoom"], 10, 1.5, 14, 4]
+      line-opacity: 0.9
+    interactive:
+      hover:
+        cursor: pointer
+      click:
+        popup:
+          # Same layout as the bar popup: name, place line, label, value.
+          - em:
+              - str: "subway"
+          - h3:
+              - str: "Line "
+              - property: route
+          - p:
+              - property: route_name
+          - strong:
+              - str: "Night reports nearby"
+          - p:
+              - property: reports_per_mile
+              - str: " per mile · "
+              - property: reports
+              - str: " within ~330 ft of this stretch"
+          - strong:
+              - str: "Bars nearby"
+          - p:
+              - property: venues
+              - str: " within ~330 ft"
+
+  # ------------------------------------------------------------ subway
+  # 1/4-mile (about a 5-minute walk) straight-line circles around each station
+  # (scripts/subway_stations.py). Faint fill only, no outline: overlaps read as darker areas.
+  - id: subway-quarter-mile
+    type: fill
+    label: "5-minute walk zone"
+    source:
+      type: geojson
+      url: "/data/nyc_subway_quarter_mile.geojson"
+    paint:
+      fill-color: "#eeff41"
+      fill-opacity: 0.04
+    legend: { label: "5-minute walk (¼ mile)", color: "#eeff41", shape: square }
+
+  # Stations: one dot per station complex (scripts/subway_stations.py),
+  # fluorescent yellow; distinct from the blue lines and the warm venue points.
+  - id: subway-stations
+    type: circle
+    label: Stations
+    source:
+      type: geojson
+      url: "/data/nyc_subway_stations.geojson"
+    paint:
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 2, 13, 4, 16, 7]
+      # Solid white-gold dot (no dark centre), thin deeper-gold edge.
+      circle-color: "#eeff41"
+      circle-opacity: 0.65          # semi-transparent so lines and venues show through
+      circle-stroke-opacity: 0.65
+      circle-stroke-color: "#a8b400"
+      circle-stroke-width: ["interpolate", ["linear"], ["zoom"], 10, 0.5, 14, 1]
+    legend: { label: Station, color: "#eeff41", shape: circle }
+    interactive:
+      hover:
+        cursor: pointer
+        popup:
+          - em:
+              - str: "station"
+          - h3:
+              - property: name
+          - strong:
+              - str: "Lines"
+          - p:
+              - property: routes
+
+  # ------------------------------------------------------------ venues
+  # One point per venue: OpenStreetMap bars/clubs plus NYSLA licensed premises
+  # with no OSM venue within 30 m (likely duplicates removed). Made by
+  # scripts/merge_venues.py. The hot spot hexagons still count all 3,024
+  # licensed premises.
+  - id: venues
+    type: circle
+    label: Bars & licensed venues
+    source:
+      type: geojson
+      url: "/data/venues_merged.geojson"
+    classify:
+      # OSM bars and type-unknown licensed premises share one colour; the
+      # popup still shows each point's exact kind and source.
+      field: group
+      categories:
+        Bar / licensed venue: "#ff3b3b"
+        Pub: "#ff9f43"
+        Nightclub / karaoke: "#ffd60a"
+      other: "#ff3b3b"
+    paint:
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 1.3, 14, 3.6]  # ~20% smaller than before
+      # Red / orange / yellow / pink at 70% opacity so overlapping points show through.
+      circle-opacity: 0.7
+      # Thin dark outline so points stay visible on top of the tract colours.
+      circle-stroke-width: 0.5
+      circle-stroke-color: "#000000"
+      circle-stroke-opacity: 0.7
+    interactive:
+      # Shows on hover (mouse) and on click/tap (stays open; works on phones).
+      hover:
+        cursor: pointer
+        popup:
+          - em:
+              - property: group
+          - h3:
+              - property: name
+          - p:
+              - property: address
+                else: "Address not listed"
+          - strong:
+              - str: "Nearest subway"
+          - p:
+              - property: nearest_station
+              - str: " · "
+              - property: nearest_routes
+              - str: " · "
+              - property: nearest_entrance_ft
+              - str: " ft"
+      click:
+        popup:
+          # Name, address, nearest subway only (styled in src/styles/global.css).
+          - em:
+              - property: group
+          - h3:
+              - property: name
+          - p:
+              - property: address
+                else: "Address not listed"
+          - strong:
+              - str: "Nearest subway"
+          - p:
+              - property: nearest_station
+              - str: " · "
+              - property: nearest_routes
+              - str: " · "
+              - property: nearest_entrance_ft
+              - str: " ft"

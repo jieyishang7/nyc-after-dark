@@ -1,0 +1,187 @@
+import PageLayout from "@layouts/PageLayout.astro";
+import MapEnhancements from "@components/MapEnhancements.astro";
+import { FullPageMap, loadMapConfig } from "@maplibre-yaml/astro";
+
+{/* The map is src/maps/full-page.yaml. It is checked when the site builds. */}
+export const map = await loadMapConfig("./src/maps/full-page.yaml");
+
+<PageLayout
+  title="NYC / After Dark — Explorer"
+  description="Licensed premises, night crime reports and subway access in New York City."
+  bleed
+>
+  {/* FullPageMap covers the whole window; `style` starts it below the site header. */}
+  <FullPageMap
+    config={map}
+    showControls={false}
+    style="top: var(--header-h); height: calc(100vh - var(--header-h));"
+  >
+    {/* Colour keys for the legend. Hidden here; MapEnhancements copies each one
+        into the legend under its group (Subway / Night crime). */}
+    <div slot="top-left" hidden>
+      <div data-legend-extra="subway" class="mt-1.5 text-[11px] text-stone-400">
+        <p class="mb-1">Lines: night reports within ~330 ft, per mile</p>
+        <div class="h-2 w-full rounded" style="background: linear-gradient(90deg, #1e3a5f, #1d4ed8, #3b82f6, #60a5fa, #93c5fd, #dbeafe, #ffffff);"></div>
+        <div class="mt-0.5 flex justify-between"><span>0</span><span>26</span><span>122</span><span>747</span></div>
+      </div>
+      <div data-legend-extra="crime" class="mt-1.5 text-[11px] text-stone-400">
+        <p class="mb-1">Reports per sq mi, by census tract</p>
+        <div class="flex h-2 w-full overflow-hidden rounded">
+          <span class="flex-1" style="background:#1a1530"></span><span class="flex-1" style="background:#3b2f6b"></span><span class="flex-1" style="background:#6a4bb0"></span><span class="flex-1" style="background:#3fa7c9"></span><span class="flex-1" style="background:#7fe0b0"></span><span class="flex-1" style="background:#f6f39a"></span>
+        </div>
+        <div class="mt-0.5 flex justify-between"><span>Fewer</span><span>More</span></div>
+      </div>
+    </div>
+    {/* Right: one sidebar (title, layers, top 10, data and methods). The
+        layer panel is moved into [data-layers-slot] by MapEnhancements. */}
+    <div slot="top-right" class="map-sidebar hidden sm:block rounded-xl border border-[#222] bg-[#0c0c0e]/95 px-4 py-4 text-xs text-stone-400 shadow-2xl w-80 space-y-4 overflow-y-auto" style="max-height: calc(100vh - var(--header-h) - 24px);">
+      <div>
+        <p class="text-lg font-bold tracking-[0.08em] leading-tight text-white">NYC AFTER DARK</p>
+        <p class="mt-1 text-[11px] font-semibold tracking-[0.1em] text-stone-500">GSAPP, JAY JIEYI SHANG</p>
+      </div>
+      <p class="text-stone-300 leading-relaxed">Bars, subway access and night crime reports across New York City. Hover or click anything on the map; switch layers below.</p>
+      <p class="leading-relaxed">Record time: January 1 – September 30, 2026. Night time from 10 p.m.–5 a.m. Reports show where incidents were recorded, not how risky a place is or whether bars cause them.</p>
+      {/* Neighbourhood zoom buttons (handled in MapEnhancements). Bounds are
+          the extent of the 2020 census tracts in each neighbourhood (NTA) in
+          public/data/nyc_tracts.geojson. Midtown = Midtown–Times Square +
+          Hell's Kitchen + Midtown South–Flatiron; West Village includes
+          Greenwich Village. These are the neighbourhoods in the Top 10 lists. */}
+      <div>
+        <p class="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-500">Zoom to</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="borough-btn" data-bounds="-74.26,40.49,-73.70,40.92">All NYC</button>
+          <button type="button" class="borough-btn" data-bounds="-74.0038,40.7344,-73.9698,40.7733">Midtown</button>
+          <button type="button" class="borough-btn" data-bounds="-73.9948,40.7055,-73.9736,40.7241">Lower East Side</button>
+          <button type="button" class="borough-btn" data-bounds="-73.9926,40.7180,-73.9640,40.7344">East Village</button>
+          <button type="button" class="borough-btn" data-bounds="-74.0144,40.7241,-73.9899,40.7426">West Village</button>
+          <button type="button" class="borough-btn" data-bounds="-73.9701,40.7055,-73.9472,40.7253">Williamsburg</button>
+          <button type="button" class="borough-btn" data-bounds="-73.8997,40.7468,-73.8694,40.7669">Jackson Heights</button>
+        </div>
+      </div>
+      <div data-layers-slot></div>
+      <div class="border-t border-[#222] pt-3">
+      {/* From data/raw/tract_summary.json (scripts/tract_hotspots.py): census
+          tracts with at least 5 licensed premises, ranked by bars & licensed
+          venues per square mile. Reports = night crime reports in the tract,
+          Jan–Sep 2026, 10 p.m.–5 a.m. Bar length = per sq mi, scaled so the
+          longest (671) is 85% of the row. */}
+      <details>
+        <summary class="cursor-pointer text-[11px] font-bold uppercase tracking-[0.08em] text-white">Top 10 bar-dense tracts</summary>
+      <p class="mt-1 mb-2">Bars &amp; licensed venues per sq mi · night reports in the tract</p>
+      <ol class="space-y-1.5">
+        <li>
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Lower East Side <span class="text-stone-500">30.01</span></span><span class="text-stone-500 shrink-0">125 reports</span></div>
+          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:85%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">671</span></div>
+        </li>
+        <li>
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">East Village <span class="text-stone-500">38</span></span><span class="text-stone-500 shrink-0">53 reports</span></div>
+          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:62%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">486</span></div>
+        </li>
+        <li>
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">East Village <span class="text-stone-500">36.02</span></span><span class="text-stone-500 shrink-0">31 reports</span></div>
+          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:55%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">435</span></div>
+        </li>
+        <li>
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Greenwich Village <span class="text-stone-500">65</span></span><span class="text-stone-500 shrink-0">78 reports</span></div>
+          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:54%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">425</span></div>
+        </li>
+        <li>
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Lower East Side <span class="text-stone-500">18</span></span><span class="text-stone-500 shrink-0">158 reports</span></div>
+          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:49%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">384</span></div>
+        </li>
+        <li>
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Hell's Kitchen <span class="text-stone-500">121.01</span></span><span class="text-stone-500 shrink-0">49 reports</span></div>
+          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:48%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">378</span></div>
+        </li>
+        <li>
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Williamsburg (Bk) <span class="text-stone-500">523</span></span><span class="text-stone-500 shrink-0">18 reports</span></div>
+          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:48%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">377</span></div>
+        </li>
+        <li>
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">West Village <span class="text-stone-500">73</span></span><span class="text-stone-500 shrink-0">65 reports</span></div>
+          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:48%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">376</span></div>
+        </li>
+        <li>
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Midtown South–Flatiron <span class="text-stone-500">76</span></span><span class="text-stone-500 shrink-0">94 reports</span></div>
+          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:47%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">372</span></div>
+        </li>
+        <li>
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Lower East Side <span class="text-stone-500">36.01</span></span><span class="text-stone-500 shrink-0">63 reports</span></div>
+          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:46%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">361</span></div>
+        </li>
+      </ol>
+      </details>
+      </div>
+      <div class="border-t border-[#222] pt-3">
+        {/* From public/data/nyc_tracts.geojson (scripts/tract_hotspots.py): census
+            tracts ranked by night crime reports per square mile (assault, theft,
+            robbery; Jan 1 – Sep 30, 2026; 10 p.m.–5 a.m.). A density, not a
+            per-person rate: no population or visitor counts are used. Bars =
+            licensed premises in the tract. Bar length scaled so the longest
+            (2,622) is 85% of the row. */}
+        <details>
+          <summary class="cursor-pointer text-[11px] font-bold uppercase tracking-[0.08em] text-white">Top 10 night-crime-dense tracts</summary>
+          <p class="mt-1 mb-2">Night reports per sq mi · bars in the tract</p>
+          <ol class="space-y-1.5">
+          <li>
+            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Lower East Side <span class="text-stone-500">30.01</span></span><span class="text-stone-500 shrink-0">32 bars</span></div>
+            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:85%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">2,622</span></div>
+          </li>
+          <li>
+            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Midtown–Times Square <span class="text-stone-500">119</span></span><span class="text-stone-500 shrink-0">19 bars</span></div>
+            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:74%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">2,276</span></div>
+          </li>
+          <li>
+            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Midtown–Times Square <span class="text-stone-500">125</span></span><span class="text-stone-500 shrink-0">14 bars</span></div>
+            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:67%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">2,067</span></div>
+          </li>
+          <li>
+            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Midtown–Times Square <span class="text-stone-500">113</span></span><span class="text-stone-500 shrink-0">12 bars</span></div>
+            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:63%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,932</span></div>
+          </li>
+          <li>
+            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Lower East Side <span class="text-stone-500">18</span></span><span class="text-stone-500 shrink-0">33 bars</span></div>
+            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:60%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,838</span></div>
+          </li>
+          <li>
+            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Midtown South–Flatiron <span class="text-stone-500">101</span></span><span class="text-stone-500 shrink-0">16 bars</span></div>
+            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:57%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,770</span></div>
+          </li>
+          <li>
+            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Jackson Heights (Qns) <span class="text-stone-500">277.01</span></span><span class="text-stone-500 shrink-0">0 bars</span></div>
+            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:56%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,721</span></div>
+          </li>
+          <li>
+            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Hell's Kitchen <span class="text-stone-500">127</span></span><span class="text-stone-500 shrink-0">10 bars</span></div>
+            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:56%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,713</span></div>
+          </li>
+          <li>
+            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Midtown–Times Square <span class="text-stone-500">109</span></span><span class="text-stone-500 shrink-0">5 bars</span></div>
+            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:53%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,637</span></div>
+          </li>
+          <li>
+            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Hell's Kitchen <span class="text-stone-500">133</span></span><span class="text-stone-500 shrink-0">13 bars</span></div>
+            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:53%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,634</span></div>
+          </li>
+          </ol>
+        </details>
+      </div>
+      <div class="border-t border-[#222] pt-3">
+      <details class="text-stone-400">
+        <summary class="cursor-pointer text-[11px] font-bold uppercase tracking-[0.08em] text-white">Data and Methods</summary>
+        <ul class="list-disc pl-4 space-y-1 mt-1">
+          <li><strong class="text-stone-200">Licensed premises:</strong> New York State Liquor Authority, Current Active Licenses (data.ny.gov), “Food &amp; Beverage Business” licenses in the five boroughs, retrieved November 20, 2026.</li>
+          <li><strong class="text-stone-200">Bars and clubs:</strong> OpenStreetMap, snapshot of July 24, 2026 (1,967 venues). Licensed premises with an OpenStreetMap venue within ~100 ft were treated as duplicates and not drawn twice. © OpenStreetMap contributors, ODbL.</li>
+          <li><strong class="text-stone-200">Night crime reports:</strong> NYPD Complaint Data Current (Year To Date), NYC Open Data, January 1 – September 30, 2026, 10:00 p.m. – 4:59 a.m. NYPD places each report at the midpoint of its block or at an intersection to protect privacy.</li>
+          <li>37,769 night reports: 19,590 assault, 15,147 theft, 3,032 robbery. They fall on only 19,152 distinct points because of NYPD’s block-level placement.</li>
+          <li><strong class="text-stone-200">Subway:</strong> MTA Subway Entrances and Exits: 2024 (static) and MTA GTFS subway schedule shapes. Distances are straight-line.</li>
+          <li><strong class="text-stone-200">Areas:</strong> 2020 Census Tracts, NYC Open Data. Hot spots use Getis-Ord Gi* on density per square mile, with each tract and its neighbours, and a false discovery rate correction.</li>
+          <li><strong class="text-stone-200">Basemap:</strong> the course template’s OSM Liberty style (MapLibre + OpenStreetMap via MapTiler), recoloured dark. Subway: MTA entrances (2024, static); distances are straight-line, in feet.</li>
+          <li><strong class="text-stone-200">Station circles:</strong> 1/4 mile (about a 5-minute walk) in a straight line from each station’s centre; real walking routes are longer. 73% of the 3,768 venue points are within 1/4 mile of a subway entrance, 89% within 1/2 mile.</li>
+        </ul>
+      </details>
+      </div>
+    </div>
+  </FullPageMap>
+<MapEnhancements />
+</PageLayout>

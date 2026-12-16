@@ -1,0 +1,327 @@
+/* Tailwind 4 is configured here, in CSS (there is no tailwind.config file). */
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* `dark:` classes apply when <html> has the "dark" class (set by the theme
+   buttons in the footer, see src/components/Head.astro). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Lora", ui-serif, Georgia, serif;
+}
+
+:root {
+  /* Height of the fixed site header. Full-page maps and stories start below it. */
+  --header-h: 4rem;
+}
+
+@layer base {
+  html {
+    overflow-y: scroll;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    @apply min-h-full;
+  }
+
+  body {
+    @apply font-sans antialiased;
+    @apply flex flex-col;
+    @apply bg-stone-100 dark:bg-stone-900;
+    @apply text-black/50 dark:text-white/75;
+  }
+
+  header {
+    @apply fixed top-0 left-0 right-0 z-50 flex items-center;
+    height: var(--header-h);
+    @apply bg-stone-100/75 dark:bg-stone-900/25;
+    @apply backdrop-blur-sm saturate-200;
+  }
+
+  main {
+    @apply flex-1 py-32;
+  }
+
+  /* Full-page maps and stories: no padding, start right under the header. */
+  body.bleed main {
+    @apply pb-0;
+    padding-top: var(--header-h);
+  }
+
+  footer {
+    @apply py-5 text-sm;
+  }
+
+  a {
+    color: rgb(236, 55, 19);
+  }
+
+  /* Page headings (not the headings inside map popups, legends or chapter cards). */
+  main :is(h1, h2, h3, h4, h5):not(ml-map *, ml-scrollytelling *) {
+    margin-top: 1.5em;
+    margin-bottom: 1.5em;
+    line-height: initial;
+    font-family: var(--font-sans);
+  }
+
+  main h1:not(ml-map *, ml-scrollytelling *) {
+    font-size: 2em;
+    font-weight: 700;
+  }
+
+  main h2:not(ml-map *, ml-scrollytelling *) {
+    font-size: 1.75em;
+    font-weight: 500;
+  }
+
+  main h3:not(ml-map *, ml-scrollytelling *) {
+    font-size: 1.5em;
+    font-weight: 400;
+  }
+
+  main :is(h4, h5):not(ml-map *, ml-scrollytelling *) {
+    font-weight: 700;
+  }
+}
+
+@layer components {
+  /* Prose styling for MDX pages: wrap the page's text in <article>. */
+  article {
+    @apply max-w-full prose dark:prose-invert prose-img:mx-auto prose-img:my-auto;
+    @apply prose-headings:font-semibold prose-p:font-serif;
+    @apply prose-headings:text-black dark:prose-headings:text-white;
+    @apply prose-code:before:content-none prose-code:after:content-none;
+  }
+
+  article a {
+    @apply font-sans underline underline-offset-2;
+    @apply decoration-black/15 dark:decoration-white/30;
+    @apply transition-colors duration-300 ease-in-out;
+  }
+
+  article a:hover {
+    @apply text-black dark:text-white;
+    @apply decoration-black/25 dark:decoration-white/50;
+  }
+
+  /* A map in an article: rounded corners and space around it. */
+  .map-frame {
+    @apply my-8 overflow-hidden rounded-lg border border-black/10 dark:border-white/15;
+  }
+
+  .animate {
+    @apply opacity-0 translate-y-3;
+    @apply transition-all duration-700 ease-out;
+  }
+
+  .animate.show {
+    @apply opacity-100 translate-y-0;
+  }
+
+  html #back-to-top {
+    @apply opacity-0 pointer-events-none;
+  }
+
+  html.scrolled #back-to-top {
+    @apply opacity-100 pointer-events-auto;
+  }
+}
+
+/* Maps: popups, layer panel and legend in the style of the Atlas of
+   Inequality: near-black cards, white uppercase section titles, rows that
+   highlight when on, small grey labels above bold white values.
+   (`html` in front, and !important where the library sets inline styles,
+   so these win over MapLibre's and maplibre-yaml's own styles.) */
+html .maplibregl-popup-content {
+  background: #05070f;
+  color: #c7c9d1;
+  border: 1px solid #252838;
+  border-left: 4px solid #f59e0b;
+  border-radius: 10px;
+  padding: 12px 16px 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  font-size: 12px;
+  line-height: 1.4;
+  max-width: 280px;
+}
+html .maplibregl-popup-content h3 {
+  margin: 0 0 2px;
+  padding-right: 16px; /* room for the close button */
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+}
+html .maplibregl-popup-content p {
+  margin: 0;
+  color: #9ca0ad;
+}
+/* A label ("Nearest subway") ... */
+html .maplibregl-popup-content strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #8b90a0;
+}
+/* ... and the value right under it, bold and white. */
+html .maplibregl-popup-content strong + p {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+html .maplibregl-popup-close-button {
+  color: #8b90a0;
+  font-size: 16px;
+}
+html .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+html .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+html .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: #05070f; }
+html .maplibregl-popup-anchor-top .maplibregl-popup-tip,
+html .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+html .maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: #05070f; }
+html .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: #05070f; }
+html .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: #05070f; }
+
+/* Hidden key read by src/components/MapEnhancements.astro to colour the
+   popup's left bar by what was clicked. */
+html .maplibregl-popup-content em {
+  display: none;
+}
+
+/* Layer panel */
+html .ml-map-params,
+html .maplibre-legend {
+  background: rgba(12, 12, 14, 0.94) !important;
+  color: #d6d7dc !important;
+  border: 1px solid #222 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55) !important;
+  padding: 14px 14px 12px !important;
+  font-size: 13px !important;
+}
+html .ml-map-params::before {
+  content: "Layers";
+  display: block;
+  margin: 0 0 8px 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+html .ml-map-params-row {
+  margin: 2px 0 !important;
+  padding: 5px 10px;
+  border-radius: 7px;
+  color: #8a8c94;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+html .ml-map-params-row input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+html .ml-map-params-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #d6d7dc;
+}
+/* Group headings (Bars / Subway / Night crime), added by MapEnhancements. */
+html .ml-layer-group {
+  margin: 10px 0 3px 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6b6e78;
+}
+/* Switched-on layers: highlighted row, white text. */
+html .ml-map-params-row:has(input:checked) {
+  background: #2c2c31;
+  color: #ffffff;
+}
+
+/* Layer panel inside the explorer's right sidebar: no card of its own. */
+html [data-layers-slot] .ml-map-params {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* Legend (a <details class="maplibre-legend"> inside .ml-map-legend) */
+html .maplibre-legend {
+  min-width: 240px;
+}
+html .maplibre-legend .legend-title {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+html .maplibre-legend .legend-group-heading {
+  margin-top: 10px !important;
+  font-size: 11px;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+html .maplibre-legend .legend-label {
+  color: #b9bcc6;
+}
+html .maplibre-legend .legend-label::first-letter {
+  text-transform: uppercase; /* assault -> Assault */
+}
+
+/* The story's map sticks below the fixed site header. (`html` in front makes
+   this win over the story's own stylesheet, which the page loads after this one.) */
+html ml-scrollytelling {
+  --ml-scrolly-map-top: var(--header-h);
+  --ml-scrolly-map-height: calc(100vh - var(--header-h));
+}
+html ml-scrollytelling .scrolly-footer {
+  min-height: 0;
+  padding: 16px 20px;
+}
+
+html ml-scrollytelling .scrolly-footer p {
+  margin: 0;
+}
+
+body.bleed {
+  --header-h: 0px;
+}
+
+body.bleed > header {
+  display: none;
+}
+
+html ml-scrollytelling .scrolly-chapter[data-chapter-id="intro"] {
+  align-items: flex-start;
+  padding-top: 70px;
+}
+
+/* Borough zoom buttons in the explorer sidebar (src/pages/full_page_map.mdx). */
+html .borough-btn {
+  border: 1px solid #2a2a30;
+  border-radius: 999px;
+  background: #16161a;
+  color: #d6d3d1;
+  padding: 3px 9px;
+  font-size: 11px;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+html .borough-btn:hover { background: #24242a; border-color: #44444c; }
+html .borough-btn.is-active { background: #ffffff; color: #0c0c0e; border-color: #ffffff; }

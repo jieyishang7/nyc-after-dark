@@ -1,0 +1,134 @@
+---
+// Small page script shared by the map pages:
+//  1. Popup accent: the coloured bar on the left of each popup takes the colour
+//     of what was clicked/hovered. Each popup in the YAML carries a hidden <em>
+//     with a key (the venue group, or "crime" / "subway" / "station"); this
+//     script reads it and sets the border colour.
+//  2. Layer panel and legend groups: reorders the layer checkboxes and the
+//     legend items under the headings Bars / Subway / Night crime (matched by
+//     the labels in the YAML).
+---
+
+<script>
+  const ACCENTS: [string, string][] = [
+    ["nightclub", "#ffd60a"],
+    ["pub", "#ff9f43"],
+    ["bar", "#ff3b3b"],
+    ["crime", "#3fa7c9"],
+    ["subway", "#3b82f6"],
+    ["station", "#eeff41"],
+  ];
+
+  const GROUPS: [string, string[]][] = [
+    ["Bars", ["Bars & licensed venues"]],
+    ["Subway", ["Lines (night reports nearby)", "5-minute walk zone", "Stations"]],
+    [
+      "Night crime",
+      [
+        "All reports per sq mi",
+        "Street & subway reports per sq mi",
+        "Heatmap",
+        "Every report",
+      ],
+    ],
+  ];
+
+  function accent(popup: Element) {
+    const content = popup.querySelector<HTMLElement>(".maplibregl-popup-content");
+    if (!content) return;
+    const key = (popup.querySelector("em")?.textContent || "").toLowerCase();
+    const hit = ACCENTS.find(([k]) => key.includes(k));
+    content.style.borderLeftColor = hit ? hit[1] : "#f59e0b";
+  }
+
+  function group(panel: HTMLElement) {
+    if (panel.dataset.grouped) return;
+    const rows = [...panel.querySelectorAll<HTMLElement>(".ml-map-params-row")];
+    if (!rows.length) return;
+    const byText = new Map(rows.map((r) => [r.textContent?.trim() || "", r]));
+    const used = new Set<HTMLElement>();
+    for (const [title, names] of GROUPS) {
+      const present = names.map((n) => byText.get(n)).filter((r): r is HTMLElement => !!r);
+      if (!present.length) continue;
+      const heading = document.createElement("div");
+      heading.className = "ml-layer-group";
+      heading.textContent = title;
+      panel.appendChild(heading);
+      present.forEach((r) => {
+        panel.appendChild(r); // moving the node keeps its click handler
+        used.add(r);
+      });
+    }
+    rows.filter((r) => !used.has(r)).forEach((r) => panel.appendChild(r));
+    panel.dataset.grouped = "1";
+  }
+
+  // Legend: same three groups, in the same order (matched by item label).
+  const LEGEND_GROUPS: [string, string[]][] = [
+    ["Bars", ["Bar / licensed venue", "Pub", "Nightclub / karaoke"]],
+    ["Subway", ["Station", "5-minute walk (¼ mile)"]],
+    ["Night crime", ["assault", "theft", "robbery"]],
+  ];
+
+  function groupLegend(list: HTMLElement) {
+    if (list.dataset.grouped) return;
+    const items = [...list.querySelectorAll<HTMLElement>(".legend-item")];
+    if (!items.length) return;
+    const label = (el: HTMLElement) => el.querySelector(".legend-label")?.textContent?.trim() || "";
+    const byLabel = new Map(items.map((i) => [label(i), i]));
+    const used = new Set<HTMLElement>();
+    const frag = document.createDocumentFragment();
+    for (const [title, names] of LEGEND_GROUPS) {
+      const present = names.map((n) => byLabel.get(n)).filter((i): i is HTMLElement => !!i);
+      if (!present.length) continue;
+      const h = document.createElement("div");
+      h.className = "legend-group-heading";
+      h.textContent = title;
+      frag.appendChild(h);
+      present.forEach((i) => {
+        frag.appendChild(i);
+        used.add(i);
+      });
+      // Colour keys (full-page explorer only): copy the matching one under its group.
+      const key = title === "Subway" ? "subway" : title === "Night crime" ? "crime" : "";
+      const extra = key && document.querySelector(`[data-legend-extra="${key}"]`);
+      if (extra) frag.appendChild(extra.cloneNode(true));
+    }
+    items.filter((i) => !used.has(i)).forEach((i) => frag.appendChild(i));
+    list.querySelectorAll(".legend-group-heading").forEach((h) => h.remove());
+    list.appendChild(frag);
+    list.dataset.grouped = "1";
+  }
+
+  // Borough zoom buttons: <button class="borough-btn" data-bounds="w,s,e,n">.
+  // The map element (<ml-map>) exposes the MapLibre map through getMap().
+  document.addEventListener("click", (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>(".borough-btn");
+    if (!btn) return;
+    const mapEl = (btn.closest("ml-map") || document.querySelector("ml-map")) as any;
+    const map = mapEl?.getMap?.();
+    if (!map) return;
+    const [w, s, east, n] = (btn.dataset.bounds || "").split(",").map(Number);
+    btn.parentElement?.querySelectorAll(".borough-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+    // Extra right padding so the area is not hidden under the sidebar; kept
+    // small enough to leave room for the area on narrow windows.
+    const { width, height } = map.getContainer().getBoundingClientRect();
+    if (width < 50 || height < 50) return; // map not on screen
+    const pad = Math.min(40, width * 0.05, height * 0.05);
+    const sidebar = btn.closest<HTMLElement>(".map-sidebar");
+    const right = sidebar && sidebar.offsetWidth ? Math.min(sidebar.offsetWidth + 40, width * 0.5) : pad;
+    map.fitBounds([[w, s], [east, n]], { padding: { top: pad, bottom: pad, left: pad, right }, duration: 1200 });
+  });
+
+  new MutationObserver(() => {
+    document.querySelectorAll(".maplibregl-popup").forEach(accent);
+    document.querySelectorAll<HTMLElement>(".ml-map-params").forEach((panel) => {
+      group(panel);
+      // Full-page explorer: move the layer panel into the right sidebar.
+      const slot = panel.closest("ml-map, .ml-map-chrome")?.parentElement?.querySelector<HTMLElement>("[data-layers-slot]")
+        || document.querySelector<HTMLElement>("[data-layers-slot]");
+      if (slot && !slot.contains(panel)) slot.appendChild(panel);
+    });
+    document.querySelectorAll<HTMLElement>(".maplibre-legend .legend-items").forEach(groupLegend);
+  }).observe(document.body, { childList: true, subtree: true });
+</script>
