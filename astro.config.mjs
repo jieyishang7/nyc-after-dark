@@ -14,7 +14,7 @@ export default defineConfig({
   base: "/nyc-after-dark",
 
   // The map is now the home page; keep the old explorer link working.
-  redirects: { "/full_page_map": "/nyc-after-dark/" },
+  redirects: { "/full_page_map": "/nyc-after-dark/", "/inline_maps": "/nyc-after-dark/" },
 
   // mdx: pages written in MDX. sitemap: sitemap-index.xml for search engines.
   // maplibreYaml: `npm run dev` reloads the page when you save a map's YAML.
