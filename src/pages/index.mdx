@@ -36,16 +36,13 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
     {/* Right: one sidebar (title, layers, top 10, data and methods). The
         layer panel is moved into [data-layers-slot] by MapEnhancements. */}
     <div slot="top-right" class="map-sidebar hidden sm:block rounded-xl border border-[#222] bg-[#0c0c0e]/95 px-4 py-4 text-xs text-stone-400 shadow-2xl w-80 space-y-4 overflow-y-auto" style="max-height: calc(100vh - var(--header-h) - 24px);">
-      {/* Header: small byline + About / Research on one row, title below. */}
-      <div>
-        <div class="flex items-center justify-between gap-2">
-          <p class="sidebar-byline">GSAPP · Jay Jieyi Shang</p>
-          <div class="flex shrink-0 gap-3">
-            <button type="button" data-intro-open class="sidebar-link">About</button>
-            <button type="button" data-research-open class="sidebar-link">Research</button>
-          </div>
+      {/* Header: title and About / Research on one row. */}
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-[17px] font-bold tracking-[0.03em] leading-none text-white whitespace-nowrap">NYC AFTER DARK</p>
+        <div class="flex shrink-0 gap-1.5">
+          <button type="button" data-intro-open class="rounded-full border border-[#2a2a30] px-2.5 py-0.5 text-[11px] text-stone-300 hover:border-stone-500">About</button>
+          <button type="button" data-research-open class="rounded-full border border-[#2a2a30] px-2.5 py-0.5 text-[11px] text-stone-300 hover:border-stone-500">Research</button>
         </div>
-        <p class="mt-2 text-[26px] font-bold tracking-[0.04em] leading-none text-white whitespace-nowrap">NYC AFTER DARK</p>
       </div>
       {/* Story / Explore tabs (handled in src/components/StoryMode.astro). */}
       <div class="sidebar-tabs" role="tablist">
