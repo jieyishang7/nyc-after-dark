@@ -129,7 +129,7 @@ layers:
   - id: crime-heatmap
     type: heatmap
     label: "Heatmap"
-    visible: false
+    visible: true
     legend: false
     source:
       type: geojson
@@ -223,6 +223,7 @@ layers:
   - id: subway-quarter-mile
     type: fill
     label: "5-minute walk zone"
+    visible: false
     source:
       type: geojson
       url: "/data/nyc_subway_quarter_mile.geojson"
@@ -236,6 +237,7 @@ layers:
   - id: subway-stations
     type: circle
     label: Stations
+    visible: false
     source:
       type: geojson
       url: "/data/nyc_subway_stations.geojson"
