@@ -65,6 +65,22 @@
     if (name === "story") showStep(step);
   }
 
+  // Opening view: Manhattan, northwest Brooklyn and western Queens, shown to
+  // the right of the intro card (west, south, east, north).
+  const OPENING_BOUNDS: [[number, number], [number, number]] = [[-74.03, 40.66], [-73.78, 40.83]];
+  function openingView() {
+    const map = getMap();
+    if (!map) return void setTimeout(openingView, 200);
+    const { width, height } = map.getContainer().getBoundingClientRect();
+    if (width < 50 || height < 50) return;
+    const card = $("[data-intro]");
+    const cardRight = card && !card.hidden ? card.getBoundingClientRect().right : 0;
+    // Leave room for the card only when the map still has at least 40% of the screen.
+    const left = cardRight && cardRight < width * 0.6 ? cardRight + 24 : 24;
+    map.fitBounds(OPENING_BOUNDS, { padding: { top: 24, bottom: 24, left, right: 24 }, duration: 0 });
+  }
+  openingView();
+
   function closeIntro(then: "story" | "explore") {
     $("[data-intro]")?.setAttribute("hidden", "");
     document.body.classList.remove("intro-open");
