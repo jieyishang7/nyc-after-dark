@@ -5,7 +5,7 @@ shape (gaps under ~800 m, such as parks and airports without
 tracts, closed with a ~400 m buffer), drops pieces under
 ~0.05 sq km and simplifies by ~20 m. Writes two features:
   kind=outline  the boundary as lines (faint white line on the map)
-  kind=mask     a large rectangle with NYC cut out (darkens everything else)
+  kind=mask     a whole-world rectangle with NYC cut out (darkens everything else)
 Needs shapely:  pip install shapely
 """
 import json
@@ -24,7 +24,7 @@ parts = [p for p in (city.geoms if city.geom_type == "MultiPolygon" else [city])
 rings = [p.exterior.simplify(0.0002) for p in parts]
 
 outline = MultiLineString([list(r.coords) for r in rings])
-mask = Polygon(box(-76.5, 39.5, -71.5, 42.0).exterior.coords, [list(r.coords) for r in rings])
+mask = Polygon(box(-180, -85, 180, 85).exterior.coords, [list(r.coords) for r in rings])
 
 OUT.write_text(json.dumps({"type": "FeatureCollection", "features": [
     {"type": "Feature", "properties": {"kind": "mask"}, "geometry": mapping(mask)},

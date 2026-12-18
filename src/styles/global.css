@@ -7,8 +7,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Lora", ui-serif, Georgia, serif;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  /* No serif on this site: prose paragraphs use the same sans. */
+  --font-serif: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
 }
 
 :root {
@@ -436,3 +438,13 @@ html .research-close {
   color: #d6d3d1; font-size: 18px; line-height: 1; cursor: pointer; background: #16161a;
 }
 html .research-close:hover { color: #fff; border-color: #555; }
+
+/* Space Mono for small labels and key numbers (Citizen-style). */
+html .story-kicker,
+html .intro-card .intro-sub,
+html .research-panel .intro-sub,
+html [data-step-count],
+html .sidebar-tabs button { font-family: var(--font-mono); }
+/* The map library sets its own fonts (Helvetica Neue / system-ui) on the
+   sidebar, legend, layer panel and popups; use the site font there too. */
+html ml-map *:not(.story-kicker, [data-step-count], .sidebar-tabs button) { font-family: var(--font-sans); }
