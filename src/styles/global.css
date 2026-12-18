@@ -449,7 +449,5 @@ html .sidebar-tabs button { font-family: var(--font-mono); }
    sidebar, legend, layer panel and popups; use the site font there too. */
 html ml-map *:not(.story-kicker, [data-step-count], .sidebar-tabs button) { font-family: var(--font-sans); }
 
-/* Byline under the intro card and Research panel titles. */
+/* Byline under the Research panel title. */
 html .intro-byline { margin-top: 10px; font-size: 12px; color: #a8a29e; letter-spacing: 0.02em; }
-html .intro-card .intro-sub + .intro-byline { margin-top: 10px; }
-html .intro-card .intro-byline + p { margin-top: 22px; }
