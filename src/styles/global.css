@@ -447,7 +447,15 @@ html [data-step-count],
 html .sidebar-tabs button { font-family: var(--font-mono); }
 /* The map library sets its own fonts (Helvetica Neue / system-ui) on the
    sidebar, legend, layer panel and popups; use the site font there too. */
-html ml-map *:not(.story-kicker, [data-step-count], .sidebar-tabs button) { font-family: var(--font-sans); }
+html ml-map *:not(.story-kicker, [data-step-count], .sidebar-tabs button, .sidebar-byline) { font-family: var(--font-sans); }
 
 /* Byline under the Research panel title. */
 html .intro-byline { margin-top: 10px; font-size: 12px; color: #a8a29e; letter-spacing: 0.02em; }
+
+/* Sidebar header (src/pages/index.mdx). */
+html .sidebar-byline { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #78716c; }
+html .sidebar-link {
+  font-size: 11px; color: #a8a29e; text-decoration: underline; text-decoration-color: #44444c;
+  text-underline-offset: 3px; cursor: pointer; background: none;
+}
+html .sidebar-link:hover { color: #fff; text-decoration-color: #fff; }
