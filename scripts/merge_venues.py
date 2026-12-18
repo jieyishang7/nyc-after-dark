@@ -86,8 +86,8 @@ for i, f in enumerate(osm):
             "kind": p["type"],
             # Map colour group. OSM bars, beer gardens and type-unknown licensed
             # premises share one colour; the popup keeps the exact kind and source.
-            "group": ("Bar / licensed venue" if p["type"] in ("Bar", "Beer garden")
-                      else "Nightclub / karaoke" if p["type"] in ("Nightclub", "Karaoke")
+            "group": ("Bar / Licensed venue" if p["type"] in ("Bar", "Beer garden")
+                      else "Nightclub / Karaoke" if p["type"] in ("Nightclub", "Karaoke")
                       else p["type"]),
             "address": None if p["address"] == "Not listed in OSM" else p["address"],
             "hours": p["opening_hours"],
@@ -106,7 +106,7 @@ for f in kept_lic:
         "properties": {
             "name": p["legalname"],
             "kind": "Licensed premises (type unknown)",
-            "group": "Bar / licensed venue",
+            "group": "Bar / Licensed venue",
             "address": p["actualaddressofpremises"],
             "hours": "Not available",
             "source": "NYSLA active license",

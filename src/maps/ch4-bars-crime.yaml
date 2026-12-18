@@ -102,9 +102,9 @@ layers:
       # popup still shows each point's exact kind and source.
       field: group
       categories:
-        Bar / licensed venue: "#ff3b3b"
+        Bar / Licensed venue: "#ff3b3b"
         Pub: "#ff9f43"
-        Nightclub / karaoke: "#ffd60a"
+        Nightclub / Karaoke: "#ffd60a"
       other: "#ff3b3b"
     paint:
       circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 1.3, 14, 3.6]  # ~20% smaller than before
