@@ -396,12 +396,21 @@ html .story-nav {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   border-top: 1px solid #222; padding-top: 12px; margin-top: 6px;
 }
-html .story-nav button {
-  border-radius: 8px; border: 1px solid #2a2a30; padding: 6px 12px; font-size: 12px;
-  color: #d6d3d1; cursor: pointer;
+html .story-dots { display: flex; align-items: center; gap: 6px; }
+html .story-dots button {
+  width: 6px; height: 6px; border-radius: 3px; background: #3a3a42; cursor: pointer;
+  transition: width 0.2s, background 0.2s;
 }
-html .story-nav button:disabled { opacity: 0.35; cursor: default; }
-html .story-nav button.is-primary { background: #ff3b3b; border-color: #ff3b3b; color: #fff; font-weight: 700; }
+html .story-dots button:hover { background: #78716c; }
+html .story-dots button.is-active { width: 18px; background: #ff3b3b; }
+html .story-arrows { display: flex; gap: 6px; }
+html .story-arrows button {
+  min-width: 32px; height: 30px; border-radius: 8px; border: 1px solid #2a2a30;
+  font-size: 18px; line-height: 1; color: #d6d3d1; cursor: pointer;
+}
+html .story-arrows button:disabled { opacity: 0.35; cursor: default; }
+html .story-arrows button.is-primary { background: #ff3b3b; border-color: #ff3b3b; color: #fff; font-weight: 700; }
+html .story-arrows button.is-wide { padding: 0 12px; font-size: 12px; }
 
 /* Research, data & methods panel (src/pages/index.mdx) */
 html .intro-card .intro-more {
@@ -443,11 +452,10 @@ html .research-close:hover { color: #fff; border-color: #555; }
 html .story-kicker,
 html .intro-card .intro-sub,
 html .research-panel .intro-sub,
-html [data-step-count],
 html .sidebar-tabs button { font-family: var(--font-mono); }
 /* The map library sets its own fonts (Helvetica Neue / system-ui) on the
    sidebar, legend, layer panel and popups; use the site font there too. */
-html ml-map *:not(.story-kicker, [data-step-count], .sidebar-tabs button) { font-family: var(--font-sans); }
+html ml-map *:not(.story-kicker, .sidebar-tabs button) { font-family: var(--font-sans); }
 
 /* Byline under the Research panel title. */
 html .intro-byline { margin-top: 10px; font-size: 12px; color: #a8a29e; letter-spacing: 0.02em; }

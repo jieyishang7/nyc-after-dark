@@ -51,12 +51,25 @@
     const cur = steps[step];
     setLayers((cur.dataset.layers || "").split("|").map((x) => x.trim()).filter(Boolean));
     fit(cur.dataset.bounds);
-    const count = $("[data-step-count]");
-    if (count) count.textContent = `${step + 1} / ${steps.length}`;
+    // Progress dots: one per step, the current one is a longer red pill.
+    const dots = $("[data-step-dots]");
+    if (dots) {
+      if (dots.children.length !== steps.length) {
+        dots.innerHTML = steps
+          .map((_, k) => `<button type="button" data-step-dot="${k}" aria-label="Step ${k + 1} of ${steps.length}"></button>`)
+          .join("");
+      }
+      [...dots.children].forEach((d, k) => d.classList.toggle("is-active", k === step));
+    }
     const prev = $<HTMLButtonElement>("[data-step-prev]");
     const next = $<HTMLButtonElement>("[data-step-next]");
     if (prev) prev.disabled = step === 0;
-    if (next) next.textContent = step === steps.length - 1 ? "Explore →" : "Next →";
+    if (next) {
+      const last = step === steps.length - 1;
+      next.textContent = last ? "Explore" : "›";
+      next.classList.toggle("is-wide", last);
+      next.setAttribute("aria-label", last ? "Open Explore" : "Next step");
+    }
   }
 
   function showTab(name: "story" | "explore") {
@@ -92,7 +105,7 @@
 
   document.addEventListener("click", (e) => {
     const t = (e.target as HTMLElement).closest<HTMLElement>(
-      "[data-intro-start],[data-intro-explore],[data-intro-open],[data-tab-btn],[data-step-prev],[data-step-next],[data-research-open],[data-research-close]",
+      "[data-intro-start],[data-intro-explore],[data-intro-open],[data-tab-btn],[data-step-prev],[data-step-next],[data-step-dot],[data-research-open],[data-research-close]",
     );
     if (!t) return;
     if (t.matches("[data-research-open]")) $("[data-research]")?.removeAttribute("hidden");
@@ -103,6 +116,7 @@
       $("[data-intro]")?.removeAttribute("hidden");
       document.body.classList.add("intro-open");
     } else if (t.matches("[data-tab-btn]")) showTab(t.dataset.tabBtn as "story" | "explore");
+    else if (t.matches("[data-step-dot]")) showStep(Number(t.dataset.stepDot));
     else if (t.matches("[data-step-prev]")) showStep(step - 1);
     else if (t.matches("[data-step-next]")) {
       const last = step === $$("[data-step]").length - 1;

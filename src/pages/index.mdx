@@ -60,7 +60,7 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
       <div data-tab="story" class="space-y-3">
         <section data-step data-layers="Bars & licensed venues" data-bounds="-74.26,40.49,-73.70,40.92">
           <p class="story-kicker">01 · Where is alcohol sold?</p>
-          <p>Every dot is a bar or a licensed venue: 3,768 points from OpenStreetMap and New York State liquor licenses, with duplicates removed. Red: bar or licensed venue; orange: pub; yellow: nightclub or karaoke.</p>
+          <p>Every dot is a bar or a licensed venue: 3,768 points from OpenStreetMap and New York State liquor licenses (New York State Open Data), with duplicates removed.</p>
           <p>Hover or click a dot for its name, address and nearest subway station.</p>
         </section>
         <section data-step data-layers="Bars & licensed venues|Lines (night reports nearby)|5-minute walk zone|Stations" data-bounds="-74.05,40.62,-73.82,40.80">
@@ -102,9 +102,12 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
           <p>Switch to <b>Explore</b> to pick a neighbourhood and turn on any layer.</p>
         </section>
         <div class="story-nav">
-          <button type="button" data-step-prev>← Prev</button>
-          <span data-step-count class="text-stone-500"></span>
-          <button type="button" data-step-next class="is-primary">Next →</button>
+          {/* Progress dots are filled in by StoryMode.astro; click one to jump to that step. */}
+          <div data-step-dots class="story-dots" aria-label="Story progress"></div>
+          <div class="story-arrows">
+            <button type="button" data-step-prev aria-label="Previous step">‹</button>
+            <button type="button" data-step-next class="is-primary" aria-label="Next step">›</button>
+          </div>
         </div>
       </div>
 
