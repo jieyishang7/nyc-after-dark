@@ -20,6 +20,32 @@ controls:
   navigation: { enabled: true, position: bottom-right }
 
 layers:
+  # ------------------------------------------------------------ NYC boundary
+  # Made by scripts/make_city_outline.py from the census tracts. Always on,
+  # drawn under everything else, not in the layer panel: darkens the area
+  # outside the five boroughs and draws a faint line along the city edge.
+  - id: outside-nyc
+    type: fill
+    legend: false
+    source:
+      type: geojson
+      url: "/data/nyc_outline.geojson"
+    filter: ["==", ["get", "kind"], "mask"]
+    paint:
+      fill-color: "#000000"
+      fill-opacity: 0.45
+  - id: city-outline
+    type: line
+    legend: false
+    source:
+      type: geojson
+      url: "/data/nyc_outline.geojson"
+    filter: ["==", ["get", "kind"], "outline"]
+    paint:
+      line-color: "#ffffff"
+      line-opacity: 0.3
+      line-width: ["interpolate", ["linear"], ["zoom"], 9, 0.8, 13, 1.5]
+
   # ------------------------------------------------------------ census tracts
   # 2020 census tracts, coloured by density (count per square mile) because
   # tracts differ in size.
