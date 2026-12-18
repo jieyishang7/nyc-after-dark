@@ -1,5 +1,5 @@
 ---
-// Intro card + Story / Explore tabs for the full-page map (src/pages/index.mdx).
+// Intro card, Research panel + Story / Explore tabs for the full-page map (src/pages/index.mdx).
 //  - Intro card ([data-intro]): shown on load; "Start the story" opens the
 //    Story tab at step 1, "Explore the map" opens the Explore tab. The sidebar
 //    and legend stay hidden while the card is open (body.intro-open).
@@ -76,10 +76,12 @@
 
   document.addEventListener("click", (e) => {
     const t = (e.target as HTMLElement).closest<HTMLElement>(
-      "[data-intro-start],[data-intro-explore],[data-intro-open],[data-tab-btn],[data-step-prev],[data-step-next]",
+      "[data-intro-start],[data-intro-explore],[data-intro-open],[data-tab-btn],[data-step-prev],[data-step-next],[data-research-open],[data-research-close]",
     );
     if (!t) return;
-    if (t.matches("[data-intro-start]")) closeIntro("story");
+    if (t.matches("[data-research-open]")) $("[data-research]")?.removeAttribute("hidden");
+    else if (t.matches("[data-research-close]")) $("[data-research]")?.setAttribute("hidden", "");
+    else if (t.matches("[data-intro-start]")) closeIntro("story");
     else if (t.matches("[data-intro-explore]")) closeIntro("explore");
     else if (t.matches("[data-intro-open]")) {
       $("[data-intro]")?.removeAttribute("hidden");
@@ -94,6 +96,11 @@
 
   // Arrow keys move through the story while the Story tab is open.
   document.addEventListener("keydown", (e) => {
+    const research = $("[data-research]");
+    if (research && !research.hidden) {
+      if (e.key === "Escape") research.setAttribute("hidden", "");
+      return;
+    }
     if (document.body.classList.contains("intro-open")) return;
     if ($('[data-tab="story"]')?.hidden) return;
     if (e.key === "ArrowRight") showStep(step + 1);

@@ -400,3 +400,39 @@ html .story-nav button {
 }
 html .story-nav button:disabled { opacity: 0.35; cursor: default; }
 html .story-nav button.is-primary { background: #ff3b3b; border-color: #ff3b3b; color: #fff; font-weight: 700; }
+
+/* Research, data & methods panel (src/pages/index.mdx) */
+html .intro-card .intro-more {
+  margin-top: 2px; font-size: 12px; color: #a8a29e; text-decoration: underline;
+  text-underline-offset: 3px; cursor: pointer; background: none;
+}
+html .intro-card .intro-more:hover { color: #fff; }
+html .research-panel {
+  position: fixed; z-index: 60;
+  top: calc(var(--header-h) + 32px); left: 50%; transform: translateX(-50%);
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100vh - var(--header-h) - 64px); overflow-y: auto;
+  background: rgba(12, 12, 14, 0.98); border: 1px solid #222; border-radius: 14px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
+  padding: 36px 40px 32px; color: #d6d3d1; font-size: 14px; line-height: 1.65;
+}
+html .research-panel[hidden] { display: none; }
+html .research-panel .intro-sub { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #ff3b3b; }
+html .research-panel .intro-title { margin-top: 4px; font-size: 28px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; }
+html .research-panel h3 {
+  margin-top: 28px; margin-bottom: 8px; padding-top: 14px; border-top: 1px solid #222;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #fff;
+}
+html .research-panel p + p { margin-top: 12px; }
+html .research-panel b { color: #fff; }
+html .research-panel ul { list-style: disc; padding-left: 18px; }
+html .research-panel li + li { margin-top: 6px; }
+html .research-panel .research-refs { list-style: none; padding-left: 0; font-size: 13px; color: #a8a29e; }
+html .research-panel .research-refs li { padding-left: 1.5em; text-indent: -1.5em; }
+html .research-panel a { color: #ff6b6b; text-decoration: underline; text-underline-offset: 2px; }
+html .research-close {
+  position: sticky; top: 0; float: right; margin: -20px -20px 0 0;
+  width: 32px; height: 32px; border-radius: 999px; border: 1px solid #333;
+  color: #d6d3d1; font-size: 18px; line-height: 1; cursor: pointer; background: #16161a;
+}
+html .research-close:hover { color: #fff; border-color: #555; }

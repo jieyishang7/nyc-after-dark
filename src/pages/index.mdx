@@ -41,7 +41,10 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
           <p class="text-lg font-bold tracking-[0.08em] leading-tight text-white">NYC AFTER DARK</p>
           <p class="mt-1 text-[11px] font-semibold tracking-[0.1em] text-stone-500">GSAPP, JAY JIEYI SHANG</p>
         </div>
-        <button type="button" data-intro-open class="shrink-0 rounded-full border border-[#2a2a30] px-2.5 py-0.5 text-[11px] text-stone-300 hover:border-stone-500">About</button>
+        <div class="flex shrink-0 gap-1.5">
+          <button type="button" data-intro-open class="rounded-full border border-[#2a2a30] px-2.5 py-0.5 text-[11px] text-stone-300 hover:border-stone-500">About</button>
+          <button type="button" data-research-open class="rounded-full border border-[#2a2a30] px-2.5 py-0.5 text-[11px] text-stone-300 hover:border-stone-500">Research</button>
+        </div>
       </div>
       {/* Story / Explore tabs (handled in src/components/StoryMode.astro). */}
       <div class="sidebar-tabs" role="tablist">
@@ -234,19 +237,7 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
         </details>
       </div>
       <div class="border-t border-[#222] pt-3">
-      <details class="text-stone-400">
-        <summary class="cursor-pointer text-[11px] font-bold uppercase tracking-[0.08em] text-white">Data and Methods</summary>
-        <ul class="list-disc pl-4 space-y-1 mt-1">
-          <li><strong class="text-stone-200">Licensed premises:</strong> New York State Liquor Authority, Current Active Licenses (data.ny.gov), “Food &amp; Beverage Business” licenses in the five boroughs, retrieved November 20, 2026.</li>
-          <li><strong class="text-stone-200">Bars and clubs:</strong> OpenStreetMap, snapshot of July 24, 2026 (1,967 venues). Licensed premises with an OpenStreetMap venue within ~100 ft were treated as duplicates and not drawn twice. © OpenStreetMap contributors, ODbL.</li>
-          <li><strong class="text-stone-200">Night crime reports:</strong> NYPD Complaint Data Current (Year To Date), NYC Open Data, January 1 – September 30, 2026, 10:00 p.m. – 4:59 a.m. NYPD places each report at the midpoint of its block or at an intersection to protect privacy.</li>
-          <li>37,769 night reports: 19,590 assault, 15,147 theft, 3,032 robbery. They fall on only 19,152 distinct points because of NYPD’s block-level placement.</li>
-          <li><strong class="text-stone-200">Subway:</strong> MTA Subway Entrances and Exits: 2024 (static) and MTA GTFS subway schedule shapes. Distances are straight-line.</li>
-          <li><strong class="text-stone-200">Areas:</strong> 2020 Census Tracts, NYC Open Data. Hot spots use Getis-Ord Gi* on density per square mile, with each tract and its neighbours, and a false discovery rate correction.</li>
-          <li><strong class="text-stone-200">Basemap:</strong> the course template’s OSM Liberty style (MapLibre + OpenStreetMap via MapTiler), recoloured dark. Subway: MTA entrances (2024, static); distances are straight-line, in feet.</li>
-          <li><strong class="text-stone-200">Station circles:</strong> 1/4 mile (about a 5-minute walk) in a straight line from each station’s centre; real walking routes are longer. 73% of the 3,768 venue points are within 1/4 mile of a subway entrance, 89% within 1/2 mile.</li>
-        </ul>
-      </details>
+      <button type="button" data-research-open class="text-[11px] font-bold uppercase tracking-[0.08em] text-white hover:text-[#ff3b3b]">Research, data &amp; methods →</button>
       </div>
       </div>
     </div>
@@ -264,8 +255,65 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
     <div class="intro-actions">
       <button type="button" data-intro-start class="intro-btn">Start the story →</button>
       <button type="button" data-intro-explore class="intro-link">Explore the map</button>
+      <button type="button" data-research-open class="intro-more">Research, data &amp; methods →</button>
     </div>
   </div>
+  {/* Research, data & methods panel. Opened by any [data-research-open]
+      button; closed with × or Esc (StoryMode.astro). The Context text is a
+      first draft built from the sources in References: rewrite it in your
+      own words, and add how your own findings compare (see the TODO below).
+      Every source was checked on December 16, 2026. */}
+  <div data-research hidden class="research-panel" role="dialog" aria-label="Research, data and methods">
+    <button type="button" data-research-close class="research-close" aria-label="Close">×</button>
+    <p class="intro-sub">Research, data &amp; methods</p>
+    <p class="intro-title">Behind the map</p>
+
+    <h3>Context</h3>
+    <p><b>Nightlife is a large part of the city.</b> New York City's first economic impact study of nightlife found that it supported 299,000 jobs and $35.1 billion in total economic output, with more than 25,000 nightlife establishments (2016 data; NYC Mayor's Office of Media and Entertainment, 2019).</p>
+    <p><b>Alcohol outlets and violence.</b> Public health research has long linked the density of places that sell alcohol to alcohol-related harms. A systematic review for the U.S. Community Guide found that most studies associated greater outlet density with more drinking and related harms, including crime and violence (Campbell et al., 2009). A later review of 87 studies on alcohol access and interpersonal violence found significant results in 93% of the outlet-density studies (Fitterer, Nelson &amp; Stockwell, 2015). Most of this evidence is area-level and cross-sectional, so it shows association rather than cause.</p>
+    <p><b>Why reports cluster at places.</b> Routine activity theory explains crime by the everyday convergence of a likely offender, a suitable target and the absence of a capable guardian, rather than by offenders alone (Cohen &amp; Felson, 1979): busy places at busy hours bring these together. Studies of "risky facilities" find that within any type of facility, such as bars, a small share accounts for most of the crime (Clarke &amp; Eck, 2007), and crime in cities tends to concentrate in a small share of street segments (Weisburd, 2015).</p>
+    <p><b>Getting home.</b> New York's subway normally runs 24 hours a day. From May 6, 2020 to May 17, 2021 it closed overnight for cleaning during the COVID-19 pandemic, the first overnight closures in the system's history (Metro Magazine, 2021), a reminder that late-night service cannot be taken for granted.</p>
+    {/* TODO(Jay): one paragraph on how this atlas relates to the research:
+        e.g. the weak tract-level relationship (Spearman 0.27) and the 5% of
+        reports inside bars, and what the Lower East Side vs Midtown contrast
+        suggests. Your interpretation, in your own words. */}
+
+    <h3>Data</h3>
+    <ul>
+      <li><b>Licensed premises:</b> New York State Liquor Authority, Current Active Licenses (data.ny.gov), "Food &amp; Beverage Business" licenses in the five boroughs, retrieved November 20, 2026. A proxy for bars, not a verified list.</li>
+      <li><b>Bars and clubs:</b> OpenStreetMap, snapshot of July 24, 2026 (1,967 venues). © OpenStreetMap contributors, ODbL.</li>
+      <li><b>Night crime reports:</b> NYPD Complaint Data Current (Year To Date), NYC Open Data: assault, theft (petit and grand larceny) and robbery, January 1 – September 30, 2026, 10:00 p.m. – 4:59 a.m. 37,769 reports: 19,590 assault, 15,147 theft, 3,032 robbery. NYPD gives each report's location as midblock coordinates, so the reports fall on only 19,152 distinct points.</li>
+      <li><b>Subway:</b> MTA Subway Entrances and Exits: 2024, and MTA GTFS subway schedule shapes.</li>
+      <li><b>Areas:</b> 2020 Census Tracts, NYC Open Data.</li>
+      <li><b>Basemap:</b> the course template's OSM Liberty style (MapLibre + OpenStreetMap via MapTiler), recoloured dark.</li>
+    </ul>
+
+    <h3>Methods</h3>
+    <ul>
+      <li><b>Venues:</b> licensed premises with an OpenStreetMap venue within ~100 ft (30 m) were treated as duplicates, leaving 3,768 venue points.</li>
+      <li><b>Distance to the subway:</b> straight-line distance from each venue to the nearest subway entrance. Station circles are 1/4 mile (about a 5-minute walk) from each station's centre; real walking routes are longer.</li>
+      <li><b>Subway lines:</b> each line is cut into ~820 ft (250 m) pieces; each piece counts night reports made on the street or in the subway within ~330 ft (100 m), per mile of line.</li>
+      <li><b>Census tracts:</b> counts per square mile. "Densest bar areas" are tracts that are statistically significant hot spots of licensed premises per square mile (Getis-Ord Gi* with each tract's neighbours, false discovery rate correction).</li>
+      <li><b>Bars vs reports:</b> Spearman rank correlation between licensed premises and night reports per square mile across census tracts (0.27).</li>
+      <li><b>Inside a bar:</b> reports whose NYPD premises type is "BAR/NIGHT CLUB" (1,884). This is the premises the officer recorded, not a match to the venue points on the map.</li>
+      <li><b>Limits:</b> these are reports, not risk: counts are not adjusted for population, visitors or ridership, and not every incident is reported.</li>
+    </ul>
+
+    <h3>References</h3>
+    <ul class="research-refs">
+      <li>Campbell, C. A., Hahn, R. A., Elder, R., et al. (2009). The effectiveness of limiting alcohol outlet density as a means of reducing excessive alcohol consumption and alcohol-related harms. <i>American Journal of Preventive Medicine</i>, 37(6), 556–569. <a href="https://pubmed.ncbi.nlm.nih.gov/19944925/" target="_blank" rel="noopener">PubMed</a></li>
+      <li>Clarke, R. V., &amp; Eck, J. E. (2007). <i>Understanding Risky Facilities</i> (Problem-Oriented Guides for Police, No. 6). U.S. Department of Justice, COPS Office. <a href="https://ojp.gov/ncjrs/virtual-library/abstracts/understanding-risky-facilities" target="_blank" rel="noopener">NCJRS record</a></li>
+      <li>Cohen, L. E., &amp; Felson, M. (1979). Social change and crime rate trends: A routine activity approach. <i>American Sociological Review</i>, 44(4), 588–608. <a href="https://doi.org/10.2307/2094589" target="_blank" rel="noopener">doi:10.2307/2094589</a></li>
+      <li>Fitterer, J. L., Nelson, T. A., &amp; Stockwell, T. (2015). A review of existing studies reporting the negative effects of alcohol access and positive effects of alcohol control policies on interpersonal violence. <i>Frontiers in Public Health</i>, 3, 253. <a href="https://doi.org/10.3389/fpubh.2015.00253" target="_blank" rel="noopener">doi:10.3389/fpubh.2015.00253</a></li>
+      <li>Metro Magazine. (2021, May 17). MTA restores 24-hour subway service. <a href="https://www.metro-magazine.com/10143766/mta-restores-24-hour-subway-service" target="_blank" rel="noopener">metro-magazine.com</a></li>
+      <li>NYC Mayor's Office of Media and Entertainment. (2019, January 24). First-ever economic impact study of NYC nightlife. <a href="https://www.nyc.gov/site/mome/news/01242019-nightlife-study.page" target="_blank" rel="noopener">nyc.gov</a></li>
+      <li>Weisburd, D. (2015). The law of crime concentration and the criminology of place. <i>Criminology</i>, 53(2), 133–157.</li>
+    </ul>
+
+    {/* TODO(Jay): AI-use statement. Add a <h3>Use of AI</h3> and one or two
+        sentences in your own words here; it stays hidden until you add it. */}
+  </div>
+
 <MapEnhancements />
 <StoryMode />
 </PageLayout>
