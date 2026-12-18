@@ -342,7 +342,7 @@ html .intro-card {
   max-height: calc(100vh - var(--header-h) - 96px);
   overflow-y: auto;
   background: rgba(12, 12, 14, 0.96);
-  border: 1px solid #3a3a42;
+  border: 2px solid #3a3a42;
   border-radius: 14px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
   padding: 32px 32px 28px;
