@@ -118,7 +118,8 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
           the extent of the 2020 census tracts in each neighbourhood (NTA) in
           public/data/nyc_tracts.geojson. Midtown = Midtown–Times Square +
           Hell's Kitchen + Midtown South–Flatiron; West Village includes
-          Greenwich Village. These are the neighbourhoods in the Top 10 lists. */}
+          Greenwich Village. These are the neighbourhoods in the Top 10 lists
+          (Jackson Heights, also in the list, has no button). */}
       <div>
         <p class="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-500">Zoom to</p>
         <div class="flex flex-wrap gap-1.5">
@@ -128,7 +129,6 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
           <button type="button" class="borough-btn" data-bounds="-73.9926,40.7180,-73.9640,40.7344">East Village</button>
           <button type="button" class="borough-btn" data-bounds="-74.0144,40.7241,-73.9899,40.7426">West Village</button>
           <button type="button" class="borough-btn" data-bounds="-73.9701,40.7055,-73.9472,40.7253">Williamsburg</button>
-          <button type="button" class="borough-btn" data-bounds="-73.8997,40.7468,-73.8694,40.7669">Jackson Heights</button>
         </div>
       </div>
       <div data-layers-slot></div>

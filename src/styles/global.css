@@ -475,12 +475,3 @@ html .top10-row:hover { background: #18181d; }
 html .top10-row.is-active { background: #1d1d23; border-left-color: #ff3b3b; }
 html .top10-row:focus { outline: none; }
 html .top10-row:focus-visible { outline: 1px solid #555; }
-
-/* Subway route bullets in popups (MapEnhancements.astro). */
-html .route-bullets { display: inline-flex; gap: 3px; vertical-align: -3px; }
-html .route-bullet {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 18px; height: 18px; border-radius: 9px;
-  font-size: 11px; font-weight: 700; line-height: 1;
-}
-html .route-bullet.is-wide { width: auto; padding: 0 5px; }
