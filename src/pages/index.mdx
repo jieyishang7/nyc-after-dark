@@ -65,12 +65,13 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
         </section>
         <section data-step data-layers="Lines (night reports nearby)|5-minute walk zone|Stations" data-bounds="-74.05,40.62,-73.82,40.80">
           <p class="story-kicker">02 · Getting there and getting home</p>
-          <p>Yellow dots are stations, each with a 1/4-mile circle (about a 5-minute walk).</p>
+          <p>Yellow dots are subway stations, each with a 1/4-mile circle (about a 5-minute walk). Lines are coloured by night reports on the street or in the subway nearby: dark blue = few, white = many.</p>
           <ul class="story-numbers">
-            <li><b>73%</b> of venues are within 1/4 mile of a subway entrance; 89% within 1/2 mile.</li>
-            <li>In the densest bar areas the median walk to an entrance is <b>577 ft</b>; elsewhere <b>928 ft</b>.</li>
+            {/* 771 ft: median of nearest_entrance_ft in public/data/venues_merged.geojson (straight-line). */}
+            <li>The typical bar is <b>771 ft</b> from a subway entrance, about a 3-minute walk (median, straight-line).</li>
+            <li><b>73%</b> of bars and licensed venues are within 1/4 mile of a subway entrance; 89% within 1/2 mile.</li>
+            <li>The brightest stretch, around Times Square, has <b>747</b> night reports per mile; half of all stretches have fewer than 26.</li>
           </ul>
-          <p>Lines are coloured by night reports on the street or in the subway within ~330 ft, per mile: dark blue = few, white = many. Half of all stretches have fewer than 26; the highest, around Times Square, reach 747.</p>
         </section>
         <section data-step data-layers="Heatmap|Every report" data-bounds="-74.26,40.49,-73.70,40.92">
           <p class="story-kicker">03 · What gets reported there at night?</p>
