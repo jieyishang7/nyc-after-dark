@@ -30,7 +30,7 @@
     }
   }
 
-  function fit(bounds: string | undefined) {
+  function fit(bounds: string | undefined, maxZoom = 22) {
     const map = getMap();
     if (!map || !bounds) return;
     const { width, height } = map.getContainer().getBoundingClientRect();
@@ -40,7 +40,7 @@
     const pad = Math.min(40, width * 0.05, height * 0.05);
     const right = sidebar && sidebar.offsetWidth ? Math.min(sidebar.offsetWidth + 40, width * 0.5) : pad;
     // Legend sits bottom-left; leave it some room.
-    map.fitBounds([[w, s], [e, n]], { padding: { top: pad, bottom: pad, left: pad, right }, duration: 1400 });
+    map.fitBounds([[w, s], [e, n]], { padding: { top: pad, bottom: pad, left: pad, right }, duration: 1400, maxZoom });
   }
 
   function closePopups() {
@@ -58,6 +58,44 @@
       if (step !== forStep || $('[data-tab="story"]')?.hidden) return;
       const point = map.project([lng, lat]);
       map.fire("click", { lngLat: { lng, lat }, point, originalEvent: new MouseEvent("click") });
+    });
+  }
+
+  // Top 10 lists (Explore tab): toggle between the two lists; clicking a row
+  // flies to that census tract and opens its popup. The popup comes from a
+  // tract layer, so "All reports per sq mi" is switched on if no tract layer is.
+  function showTop10(name: string) {
+    $$("[data-top10]").forEach((l) => (l.hidden = l.dataset.top10 !== name));
+    $$("[data-top10-btn]").forEach((b) => b.classList.toggle("is-active", b.dataset.top10Btn === name));
+  }
+
+  function showTract(row: HTMLElement) {
+    const map = getMap();
+    if (!map) return;
+    $$(".top10-row").forEach((r) => r.classList.toggle("is-active", r === row));
+    const tractLayers = ["All reports per sq mi", "Street & subway reports per sq mi"];
+    const rows = $$(".ml-map-params-row");
+    const on = rows.filter((r) => r.querySelector<HTMLInputElement>("input")?.checked).map((r) => r.textContent?.trim() || "");
+    if (!tractLayers.some((l) => on.includes(l))) {
+      rows.find((r) => r.textContent?.trim() === tractLayers[0])?.querySelector<HTMLInputElement>("input")?.click();
+    }
+    closePopups();
+    fit(row.dataset.tractBounds, 14.5);
+    const [lng, lat] = (row.dataset.tractLl || "").split(",").map(Number);
+    const id = row.dataset.tract;
+    map.once("idle", () => {
+      if (!row.classList.contains("is-active")) return; // another row was clicked meanwhile
+      const point = map.project([lng, lat]);
+      map.fire("click", { lngLat: { lng, lat }, point, originalEvent: new MouseEvent("click") });
+      // Keep only this tract's popup (a bar or report under the point may open one too).
+      setTimeout(() => {
+        let kept = false;
+        document.querySelectorAll(".maplibregl-popup").forEach((p) => {
+          const mine = !kept && (p.textContent || "").includes(`Tract ${id}`);
+          if (mine) kept = true;
+          else p.remove();
+        });
+      }, 50);
     });
   }
 
@@ -126,10 +164,12 @@
 
   document.addEventListener("click", (e) => {
     const t = (e.target as HTMLElement).closest<HTMLElement>(
-      "[data-intro-start],[data-intro-explore],[data-intro-open],[data-tab-btn],[data-step-prev],[data-step-next],[data-step-dot],[data-research-open],[data-research-close]",
+      "[data-intro-start],[data-intro-explore],[data-intro-open],[data-tab-btn],[data-step-prev],[data-step-next],[data-step-dot],[data-research-open],[data-research-close],[data-top10-btn],.top10-row",
     );
     if (!t) return;
-    if (t.matches("[data-research-open]")) $("[data-research]")?.removeAttribute("hidden");
+    if (t.matches("[data-top10-btn]")) showTop10(t.dataset.top10Btn || "bars");
+    else if (t.matches(".top10-row")) showTract(t);
+    else if (t.matches("[data-research-open]")) $("[data-research]")?.removeAttribute("hidden");
     else if (t.matches("[data-research-close]")) $("[data-research]")?.setAttribute("hidden", "");
     else if (t.matches("[data-intro-start]")) closeIntro("story");
     else if (t.matches("[data-intro-explore]")) closeIntro("explore");

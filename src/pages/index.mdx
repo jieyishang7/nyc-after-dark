@@ -133,111 +133,111 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
       </div>
       <div data-layers-slot></div>
       <div class="border-t border-[#222] pt-3">
-      {/* From data/raw/tract_summary.json (scripts/tract_hotspots.py): census
-          tracts with at least 5 licensed premises, ranked by bars & licensed
-          venues per square mile. Reports = night crime reports in the tract,
-          Jan–Sep 2026, 10 p.m.–5 a.m. Bar length = per sq mi, scaled so the
-          longest (671) is 85% of the row. */}
-      <details>
-        <summary class="cursor-pointer text-[11px] font-bold uppercase tracking-[0.08em] text-white">Top 10 bar-dense tracts</summary>
-      <p class="mt-1 mb-2">Bars &amp; licensed venues per sq mi · night reports in the tract</p>
-      <ol class="space-y-1.5">
-        <li>
+      {/* Top 10 census tracts, two lists behind a toggle (StoryMode.astro).
+          Click a row: the map flies to the tract and opens its popup.
+          Bars list: data/raw/tract_summary.json (scripts/tract_hotspots.py), tracts
+          with at least 5 licensed premises ranked by bars & licensed venues per
+          sq mi; bar length scaled so 671 is 85% of the row.
+          Night reports list: public/data/nyc_tracts.geojson, tracts ranked by night
+          crime reports per sq mi (assault, theft, robbery; Jan 1 – Sep 30, 2026;
+          10 p.m.–5 a.m.), a density, not a per-person rate; bar length scaled so
+          2,622 is 85% of the row. data-tract-ll / data-tract-bounds: each tract's
+          inside point and bounding box, from public/data/nyc_tracts.geojson. */}
+        <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-white">Top 10 tracts</p>
+        <div class="top10-tabs mt-2" role="tablist">
+          <button type="button" data-top10-btn="bars" class="is-active">Most bars</button>
+          <button type="button" data-top10-btn="crime">Most night reports</button>
+        </div>
+        <div data-top10="bars">
+          <p class="mt-2 mb-2">Bars &amp; licensed venues per sq mi · night reports in the tract. Click a row to see it on the map.</p>
+          <ol class="space-y-1">
+        <li><button type="button" class="top10-row" data-tract-ll="-73.98684,40.72100" data-tract-bounds="-73.98986,40.71908,-73.98382,40.72293" data-tract="30.01">
           <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Lower East Side <span class="text-stone-500">30.01</span></span><span class="text-stone-500 shrink-0">125 reports</span></div>
-          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:85%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">671</span></div>
-        </li>
-        <li>
+                    <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:85%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">671</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-73.98866,40.72697" data-tract-bounds="-73.99179,40.72457,-73.98486,40.73012" data-tract="38">
           <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">East Village <span class="text-stone-500">38</span></span><span class="text-stone-500 shrink-0">53 reports</span></div>
-          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:62%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">486</span></div>
-        </li>
-        <li>
+                    <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:62%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">486</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-73.99088,40.72548" data-tract-bounds="-73.99260,40.72293,-73.98749,40.72639" data-tract="36.02">
           <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">East Village <span class="text-stone-500">36.02</span></span><span class="text-stone-500 shrink-0">31 reports</span></div>
-          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:55%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">435</span></div>
-        </li>
-        <li>
+                    <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:55%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">435</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-73.99977,40.72985" data-tract-bounds="-74.00282,40.72693,-73.99556,40.73293" data-tract="65">
           <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Greenwich Village <span class="text-stone-500">65</span></span><span class="text-stone-500 shrink-0">78 reports</span></div>
-          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:54%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">425</span></div>
-        </li>
-        <li>
+                    <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:54%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">425</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-73.99081,40.71903" data-tract-bounds="-73.99481,40.71645,-73.98675,40.72163" data-tract="18">
           <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Lower East Side <span class="text-stone-500">18</span></span><span class="text-stone-500 shrink-0">158 reports</span></div>
-          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:49%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">384</span></div>
-        </li>
-        <li>
+                    <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:49%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">384</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-73.99028,40.75911" data-tract-bounds="-73.99263,40.75723,-73.98793,40.76099" data-tract="121.01">
           <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Hell's Kitchen <span class="text-stone-500">121.01</span></span><span class="text-stone-500 shrink-0">49 reports</span></div>
-          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:48%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">378</span></div>
-        </li>
-        <li>
+                    <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:48%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">378</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-73.95873,40.71135" data-tract-bounds="-73.96202,40.71000,-73.95548,40.71389" data-tract="523">
           <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Williamsburg (Bk) <span class="text-stone-500">523</span></span><span class="text-stone-500 shrink-0">18 reports</span></div>
-          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:48%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">377</span></div>
-        </li>
-        <li>
+                    <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:48%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">377</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-74.00381,40.73484" data-tract-bounds="-74.00662,40.73160,-74.00120,40.73641" data-tract="73">
           <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">West Village <span class="text-stone-500">73</span></span><span class="text-stone-500 shrink-0">65 reports</span></div>
-          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:48%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">376</span></div>
-        </li>
-        <li>
+                    <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:48%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">376</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-73.98729,40.74757" data-tract-bounds="-73.99052,40.74468,-73.98408,40.75045" data-tract="76">
           <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Midtown South–Flatiron <span class="text-stone-500">76</span></span><span class="text-stone-500 shrink-0">94 reports</span></div>
-          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:47%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">372</span></div>
-        </li>
-        <li>
+                    <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:47%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">372</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-73.99108,40.72231" data-tract-bounds="-73.99353,40.72052,-73.98864,40.72414" data-tract="36.01">
           <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Lower East Side <span class="text-stone-500">36.01</span></span><span class="text-stone-500 shrink-0">63 reports</span></div>
-          <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:46%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">361</span></div>
-        </li>
-      </ol>
-      </details>
-      </div>
-      <div class="border-t border-[#222] pt-3">
-        {/* From public/data/nyc_tracts.geojson (scripts/tract_hotspots.py): census
-            tracts ranked by night crime reports per square mile (assault, theft,
-            robbery; Jan 1 – Sep 30, 2026; 10 p.m.–5 a.m.). A density, not a
-            per-person rate: no population or visitor counts are used. Bars =
-            licensed premises in the tract. Bar length scaled so the longest
-            (2,622) is 85% of the row. */}
-        <details>
-          <summary class="cursor-pointer text-[11px] font-bold uppercase tracking-[0.08em] text-white">Top 10 night-crime-dense tracts</summary>
-          <p class="mt-1 mb-2">Night reports per sq mi · bars in the tract</p>
-          <ol class="space-y-1.5">
-          <li>
-            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Lower East Side <span class="text-stone-500">30.01</span></span><span class="text-stone-500 shrink-0">32 bars</span></div>
-            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:85%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">2,622</span></div>
-          </li>
-          <li>
-            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Midtown–Times Square <span class="text-stone-500">119</span></span><span class="text-stone-500 shrink-0">19 bars</span></div>
-            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:74%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">2,276</span></div>
-          </li>
-          <li>
-            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Midtown–Times Square <span class="text-stone-500">125</span></span><span class="text-stone-500 shrink-0">14 bars</span></div>
-            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:67%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">2,067</span></div>
-          </li>
-          <li>
-            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Midtown–Times Square <span class="text-stone-500">113</span></span><span class="text-stone-500 shrink-0">12 bars</span></div>
-            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:63%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,932</span></div>
-          </li>
-          <li>
-            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Lower East Side <span class="text-stone-500">18</span></span><span class="text-stone-500 shrink-0">33 bars</span></div>
-            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:60%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,838</span></div>
-          </li>
-          <li>
-            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Midtown South–Flatiron <span class="text-stone-500">101</span></span><span class="text-stone-500 shrink-0">16 bars</span></div>
-            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:57%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,770</span></div>
-          </li>
-          <li>
-            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Jackson Heights (Qns) <span class="text-stone-500">277.01</span></span><span class="text-stone-500 shrink-0">0 bars</span></div>
-            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:56%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,721</span></div>
-          </li>
-          <li>
-            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Hell's Kitchen <span class="text-stone-500">127</span></span><span class="text-stone-500 shrink-0">10 bars</span></div>
-            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:56%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,713</span></div>
-          </li>
-          <li>
-            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Midtown–Times Square <span class="text-stone-500">109</span></span><span class="text-stone-500 shrink-0">5 bars</span></div>
-            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:53%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,637</span></div>
-          </li>
-          <li>
-            <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Hell's Kitchen <span class="text-stone-500">133</span></span><span class="text-stone-500 shrink-0">13 bars</span></div>
-            <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:53%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,634</span></div>
-          </li>
+                    <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:46%; background:#ff3b3b"></div><span class="text-white font-semibold shrink-0">361</span></div>
+        </button></li>
           </ol>
-        </details>
+        </div>
+        <div data-top10="crime" hidden>
+          <p class="mt-2 mb-2">Night reports per sq mi · bars in the tract. Click a row to see it on the map.</p>
+          <ol class="space-y-1">
+        <li><button type="button" class="top10-row" data-tract-ll="-73.98684,40.72100" data-tract-bounds="-73.98986,40.71908,-73.98382,40.72293" data-tract="30.01">
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Lower East Side <span class="text-stone-500">30.01</span></span><span class="text-stone-500 shrink-0">32 bars</span></div>
+                      <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:85%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">2,622</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-73.98602,40.75731" data-tract-bounds="-73.98979,40.75484,-73.98225,40.75979" data-tract="119">
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Midtown–Times Square <span class="text-stone-500">119</span></span><span class="text-stone-500 shrink-0">19 bars</span></div>
+                      <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:74%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">2,276</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-73.98418,40.75984" data-tract-bounds="-73.98793,40.75739,-73.98043,40.76229" data-tract="125">
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Midtown–Times Square <span class="text-stone-500">125</span></span><span class="text-stone-500 shrink-0">14 bars</span></div>
+                      <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:67%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">2,067</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-73.98788,40.75477" data-tract-bounds="-73.99163,40.75232,-73.98412,40.75723" data-tract="113">
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Midtown–Times Square <span class="text-stone-500">113</span></span><span class="text-stone-500 shrink-0">12 bars</span></div>
+                      <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:63%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,932</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-73.99081,40.71903" data-tract-bounds="-73.99481,40.71645,-73.98675,40.72163" data-tract="18">
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Lower East Side <span class="text-stone-500">18</span></span><span class="text-stone-500 shrink-0">33 bars</span></div>
+                      <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:60%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,838</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-73.99153,40.74973" data-tract-bounds="-73.99530,40.74728,-73.98777,40.75219" data-tract="101">
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Midtown South–Flatiron <span class="text-stone-500">101</span></span><span class="text-stone-500 shrink-0">16 bars</span></div>
+                      <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:57%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,770</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-73.87779,40.75039" data-tract-bounds="-73.87910,40.74822,-73.87648,40.75257" data-tract="277.01">
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Jackson Heights (Qns) <span class="text-stone-500">277.01</span></span><span class="text-stone-500 shrink-0">0 bars</span></div>
+                      <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:56%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,721</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-73.98986,40.76224" data-tract-bounds="-73.99361,40.75979,-73.98610,40.76468" data-tract="127">
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Hell's Kitchen <span class="text-stone-500">127</span></span><span class="text-stone-500 shrink-0">10 bars</span></div>
+                      <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:56%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,713</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-73.98971,40.75225" data-tract-bounds="-73.99346,40.74979,-73.98595,40.75471" data-tract="109">
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Midtown–Times Square <span class="text-stone-500">109</span></span><span class="text-stone-500 shrink-0">5 bars</span></div>
+                      <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:53%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,637</span></div>
+        </button></li>
+        <li><button type="button" class="top10-row" data-tract-ll="-73.98803,40.76474" data-tract-bounds="-73.99179,40.76229,-73.98428,40.76719" data-tract="133">
+          <div class="flex justify-between gap-2"><span class="text-stone-200 truncate">Hell's Kitchen <span class="text-stone-500">133</span></span><span class="text-stone-500 shrink-0">13 bars</span></div>
+                      <div class="mt-0.5 flex items-center gap-2"><div class="h-2 rounded-sm" style="width:53%; background:#3fa7c9"></div><span class="text-white font-semibold shrink-0">1,634</span></div>
+        </button></li>
+          </ol>
+        </div>
       </div>
       </div>
     </div>

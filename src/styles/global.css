@@ -460,3 +460,18 @@ html ml-map *:not(.story-kicker, .sidebar-tabs button) { font-family: var(--font
 /* Byline under the Research panel title. */
 html .intro-byline { margin-top: 10px; font-size: 12px; color: #a8a29e; letter-spacing: 0.02em; }
 
+
+/* Top 10 lists in Explore (src/pages/index.mdx, StoryMode.astro). */
+html .top10-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 8px; background: #16161a; }
+html .top10-tabs button {
+  flex: 1; border-radius: 6px; padding: 5px 0; font-size: 11px; color: #a8a29e; cursor: pointer;
+}
+html .top10-tabs button.is-active { background: #2a2a30; color: #fff; }
+html .top10-row {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  border-left: 2px solid transparent; border-radius: 0 6px 6px 0; padding: 4px 6px 5px 8px;
+}
+html .top10-row:hover { background: #18181d; }
+html .top10-row.is-active { background: #1d1d23; border-left-color: #ff3b3b; }
+html .top10-row:focus { outline: none; }
+html .top10-row:focus-visible { outline: 1px solid #555; }
