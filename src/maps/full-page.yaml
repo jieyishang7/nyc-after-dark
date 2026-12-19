@@ -66,6 +66,8 @@ layers:
       hover:
         cursor: pointer
         popup:
+          - em:  # hidden key: blue popup edge (MapEnhancements.astro)
+              - str: "crime"
           - strong:
               - property: nta
       click:
@@ -102,6 +104,8 @@ layers:
       hover:
         cursor: pointer
         popup:
+          - em:  # hidden key: blue popup edge (MapEnhancements.astro)
+              - str: "crime"
           - strong:
               - property: nta
       click:
