@@ -95,10 +95,11 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
           <p class="story-kicker">04b · Midtown</p>
           <p>Midtown–Times Square has far more night reports overall, but only <b>9%</b> were recorded inside a bar or nightclub.</p>
         </section>
-        <section data-step data-layers="Bars & licensed venues" data-bounds="-74.26,40.49,-73.70,40.92">
+        {/* Same layers and view as the opening map (full-page.yaml defaults, StoryMode.astro OPENING_BOUNDS). */}
+        <section data-step data-layers="Bars & licensed venues|Lines (night reports nearby)|Heatmap" data-bounds="-74.03,40.66,-73.78,40.83">
           <p class="story-kicker">So, where should we go tonight?</p>
-          <p>These are reports, not risk: they are not adjusted for how many people are out. Licenses are only a proxy for bars, and distances are straight-line.</p>
-          <p>Switch to <b>Explore</b> to pick a neighbourhood and turn on any layer.</p>
+          <p>Now start your own exploration.</p>
+          <p>Open <b>Explore</b> to zoom to a neighbourhood, switch layers on and off, and click anything on the map.</p>
         </section>
         <div class="story-nav">
           {/* Progress dots are filled in by StoryMode.astro; click one to jump to that step. */}
