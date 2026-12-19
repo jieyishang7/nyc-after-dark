@@ -76,7 +76,9 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
           <p class="story-kicker">03 · What gets reported there at night?</p>
           <p><b>37,769</b> NYPD reports between 10 p.m. and 5 a.m., January 1 – September 30, 2026: 19,590 assault, 15,147 theft, 3,032 robbery.</p>
         </section>
-        <section data-step data-layers="All reports per sq mi" data-bounds="-74.05,40.62,-73.82,40.80">
+        {/* data-popup (lng,lat): opens that tract's popup when the step loads.
+            Lower East Side tract 30.01, the highest night-report density in this view. */}
+        <section data-step data-layers="All reports per sq mi" data-bounds="-74.05,40.62,-73.82,40.80" data-popup="-73.98684,40.72100">
           <p class="story-kicker">04 · Where bars meet night reports</p>
           <p>Census tracts coloured by night reports per square mile.</p>
           <ul class="story-numbers">

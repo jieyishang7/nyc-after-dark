@@ -43,6 +43,24 @@
     map.fitBounds([[w, s], [e, n]], { padding: { top: pad, bottom: pad, left: pad, right }, duration: 1400 });
   }
 
+  function closePopups() {
+    document.querySelectorAll(".maplibregl-popup").forEach((p) => p.remove());
+  }
+
+  // Open the popup of whatever is drawn at "lng,lat" once the map has
+  // stopped moving, by sending the map the same click a visitor would make.
+  function openPopupAt(lngLat: string, forStep: number) {
+    const map = getMap();
+    if (!map) return;
+    const [lng, lat] = lngLat.split(",").map(Number);
+    map.once("idle", () => {
+      // Only in the Story tab, and only if the visitor is still on that step.
+      if (step !== forStep || $('[data-tab="story"]')?.hidden) return;
+      const point = map.project([lng, lat]);
+      map.fire("click", { lngLat: { lng, lat }, point, originalEvent: new MouseEvent("click") });
+    });
+  }
+
   function showStep(i: number) {
     const steps = $$("[data-step]");
     if (!steps.length) return;
@@ -50,7 +68,9 @@
     steps.forEach((s, k) => (s.hidden = k !== step));
     const cur = steps[step];
     setLayers((cur.dataset.layers || "").split("|").map((x) => x.trim()).filter(Boolean));
+    closePopups();
     fit(cur.dataset.bounds);
+    if (cur.dataset.popup) openPopupAt(cur.dataset.popup, step);
     // Progress dots: one per step, the current one is a longer red pill.
     const dots = $("[data-step-dots]");
     if (dots) {
@@ -73,6 +93,7 @@
   }
 
   function showTab(name: "story" | "explore") {
+    closePopups(); // Explore starts clean; popups open only on click there.
     $$("[data-tab]").forEach((t) => (t.hidden = t.dataset.tab !== name));
     $$("[data-tab-btn]").forEach((b) => b.classList.toggle("is-active", b.dataset.tabBtn === name));
     if (name === "story") showStep(step);
