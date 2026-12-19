@@ -283,7 +283,7 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
     <ul>
       <li><b>Licensed premises:</b> New York State Liquor Authority, Current Active Licenses (data.ny.gov), "Food &amp; Beverage Business" licenses in the five boroughs, retrieved November 20, 2026. A proxy for bars, not a verified list.</li>
       <li><b>Bars and clubs:</b> OpenStreetMap, snapshot of July 24, 2026 (1,967 venues). © OpenStreetMap contributors, ODbL.</li>
-      <li><b>Night crime reports:</b> NYPD Complaint Data Current (Year To Date), NYC Open Data: assault, theft (petit and grand larceny) and robbery, January 1 – September 30, 2026, 10:00 p.m. – 4:59 a.m. 37,769 reports: 19,590 assault, 15,147 theft, 3,032 robbery. NYPD gives each report's location as midblock coordinates, so the reports fall on only 19,152 distinct points.</li>
+      <li><b>Night crime reports:</b> NYPD Complaint Data Current (Year To Date), NYC Open Data: assault, theft (petit and grand larceny) and robbery, January 1 – September 30, 2026, 10 p.m. – 5 a.m. 37,769 reports: 19,590 assault, 15,147 theft, 3,032 robbery. NYPD gives each report's location as midblock coordinates, so the reports fall on only 19,152 distinct points.</li>
       <li><b>Subway:</b> MTA Subway Entrances and Exits: 2024, and MTA GTFS subway schedule shapes.</li>
       <li><b>Areas:</b> 2020 Census Tracts, NYC Open Data.</li>
       <li><b>Basemap:</b> the course template's OSM Liberty style (MapLibre + OpenStreetMap via MapTiler), recoloured dark.</li>
@@ -292,9 +292,9 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
     <h3>Methods</h3>
     <ul>
       <li><b>Venues:</b> licensed premises with an OpenStreetMap venue within ~100 ft (30 m) were treated as duplicates, leaving 3,768 venue points.</li>
-      <li><b>Distance to the subway:</b> straight-line distance from each venue to the nearest subway entrance. Station circles are 1/4 mile (about a 5-minute walk) from each station's centre; real walking routes are longer.</li>
+      <li><b>Distance to the subway:</b> straight-line distance from each venue to the nearest subway entrance; the median is 771 ft. Station circles are 1/4 mile (about a 5-minute walk) from each station's centre; real walking routes are longer.</li>
       <li><b>Subway lines:</b> each line is cut into ~820 ft (250 m) pieces; each piece counts night reports made on the street or in the subway within ~330 ft (100 m), per mile of line.</li>
-      <li><b>Census tracts:</b> counts per square mile. "Densest bar areas" are tracts that are statistically significant hot spots of licensed premises per square mile (Getis-Ord Gi* with each tract's neighbours, false discovery rate correction).</li>
+      <li><b>Census tracts:</b> counts per square mile.</li>
       <li><b>Bars vs reports:</b> Spearman rank correlation between licensed premises and night reports per square mile across census tracts (0.27).</li>
       <li><b>Inside a bar:</b> reports whose NYPD premises type is "BAR/NIGHT CLUB" (1,884). This is the premises the officer recorded, not a match to the venue points on the map.</li>
       <li><b>Limits:</b> these are reports, not risk: counts are not adjusted for population, visitors or ridership, and not every incident is reported.</li>
@@ -308,7 +308,7 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
       <li>Fitterer, J. L., Nelson, T. A., &amp; Stockwell, T. (2015). A review of existing studies reporting the negative effects of alcohol access and positive effects of alcohol control policies on interpersonal violence. <i>Frontiers in Public Health</i>, 3, 253. <a href="https://doi.org/10.3389/fpubh.2015.00253" target="_blank" rel="noopener">doi:10.3389/fpubh.2015.00253</a></li>
       <li>Metro Magazine. (2021, May 17). MTA restores 24-hour subway service. <a href="https://www.metro-magazine.com/10143766/mta-restores-24-hour-subway-service" target="_blank" rel="noopener">metro-magazine.com</a></li>
       <li>NYC Mayor's Office of Media and Entertainment. (2019, January 24). First-ever economic impact study of NYC nightlife. <a href="https://www.nyc.gov/site/mome/news/01242019-nightlife-study.page" target="_blank" rel="noopener">nyc.gov</a></li>
-      <li>Weisburd, D. (2015). The law of crime concentration and the criminology of place. <i>Criminology</i>, 53(2), 133–157.</li>
+      <li>Weisburd, D. (2015). The law of crime concentration and the criminology of place. <i>Criminology</i>, 53(2), 133–157. <a href="https://doi.org/10.1111/1745-9125.12070" target="_blank" rel="noopener">doi:10.1111/1745-9125.12070</a></li>
     </ul>
 
     {/* TODO(Jay): AI-use statement. Add a <h3>Use of AI</h3> and one or two
